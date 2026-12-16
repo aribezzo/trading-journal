@@ -184,12 +184,15 @@
   </section>
   <div class="grid2">
     <section><h2>📊 P&L Mensile</h2><div class="chart-container small"><canvas id="monthlyChart"></canvas></div></section>
-    <section><h2>🎯 Win Rate Mensile</h2><div class="chart-container small"><canvas id="winrateChart"></canvas></div></section>
+    <section><h2>📉 Rendimento Mensile (%)</h2><div class="chart-container small"><canvas id="pctMonthChart"></canvas></div></section>
   </div>
-  <div class="grid3">
+  <div class="grid2">
+    <section><h2>🎯 Win Rate Mensile</h2><div class="chart-container small"><canvas id="winrateChart"></canvas></div></section>
+    <section><h2>⏱️ Durata Media</h2><div class="chart-container small"><canvas id="durationChart"></canvas></div></section>
+  </div>
+  <div class="grid2">
     <section><h2>🥧 Esiti</h2><div class="chart-container small"><canvas id="outcomeChart"></canvas></div></section>
     <section><h2>⚖️ Long vs Short</h2><div class="chart-container small"><canvas id="directionChart"></canvas></div></section>
-    <section><h2>⏱️ Durata Media</h2><div class="chart-container small"><canvas id="durationChart"></canvas></div></section>
   </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -225,6 +228,7 @@ let state = {
 let equityRange = "year";
 let charts = {};
 let newsCache = { data:null, ts:0 };
+let suppressFirebaseRender = false;
 
 /* ===================== UTILITÀ ===================== */
 function parseDate(s){ if(!s) return null; const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); }
@@ -265,10 +269,12 @@ function clsSign(v){ return v>0?"pos":(v<0?"neg":"muted"); }
 
 /* ===================== PERSISTENZA FIREBASE ===================== */
 function save(){
-  db.ref(DB_PATH).set(state).catch(err => console.error("Errore salvataggio Firebase:", err));
+  suppressFirebaseRender = true;
+  db.ref(DB_PATH).set(state).then(()=>{ setTimeout(()=>{ suppressFirebaseRender = false; }, 200); }).catch(err => { console.error("Errore salvataggio Firebase:", err); suppressFirebaseRender = false; });
 }
 function loadFromFirebase(callback){
   db.ref(DB_PATH).on("value", (snapshot) => {
+    if(suppressFirebaseRender) return;
     const data = snapshot.val();
     if(data && data.trades){
       state = data;
@@ -350,25 +356,33 @@ function addTrade(){
     const day = Math.min(today.getDate(), maxDay);
     dateStr = `${year}-${String(monthIdx+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
   } else {
+    // Se l'anno attivo è quello corrente, usa la data di oggi; altrimenti usa oggi come giorno/mese ma nell'anno attivo
     if(today.getFullYear() === year) dateStr = toISODate(today);
-    else dateStr = `${year}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+    else {
+      const maxDay = new Date(year, today.getMonth()+1, 0).getDate();
+      dateStr = `${year}-${String(today.getMonth()+1).padStart(2,"0")}-${String(Math.min(today.getDate(), maxDay)).padStart(2,"0")}`;
+    }
   }
   const t = { id:newId(), date:dateStr, dir:"", open:"", close:"", outcome:"", pnl:"", note:"" };
   state.trades.push(t);
-  const mk = monthKey(year, monthName(dateStr));
-  state.expandedYears[year] = true;
+  const yr = parseInt(getYear(dateStr),10);
+  const mk = monthKey(yr, monthName(dateStr));
+  // Assicura che l'anno e il mese del nuovo trade siano espansi e visibili
+  state.expandedYears[yr] = true;
   state.expandedMonths[mk] = true;
   state.editingId = t.id;
+  state.activeYear = yr; // porta l'anno attivo su quello del trade appena creato
   save();
   renderAll();
   setTimeout(()=>{
     const el = document.getElementById("editor-"+t.id);
     if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
-  }, 80);
-  toast("➕ Nuovo trade aggiunto ("+dateStr+")");
+  }, 120);
+  toast("➕ Nuovo trade in " + monthName(dateStr) + " " + yr);
 }
 function addTodayTrade(){
   document.getElementById("addMonthSelect").value = "";
+  state.activeYear = new Date().getFullYear();
   addTrade();
 }
 function updateTrade(id, field, value){
@@ -519,7 +533,6 @@ function calcYearTotal(monthly){
   const totalSL=monthly.reduce((s,m)=>s+m.sls,0);
   const totalBE=monthly.reduce((s,m)=>s+m.bes,0);
   const totalOpDays=monthly.reduce((s,m)=>s+m.opDays,0);
-  // FIX: capitale iniziale = capitale del primo mese con valore > 0
   let capIniz = 0;
   for(const m of monthly){
     if(m.capitale && m.capitale > 0){ capIniz = m.capitale; break; }
@@ -817,6 +830,20 @@ function renderMonthlyChart(){
         y:{ticks:{color:"#94a3b8", callback:v=>fmtEuro(v,0)}, grid:{color:"rgba(148,163,184,.1)"}}}}
   });
 }
+function renderPctMonthChart(){
+  destroyChart("pctMonth");
+  const monthly = calcAllMonthsForYear(state.activeYear);
+  const labels = monthly.map(m=>m.month.slice(0,3));
+  const data = monthly.map(m=>m.capitale ? (m.pnlNet/m.capitale*100) : null);
+  const colors = data.map(v=> v===null ? "rgba(148,163,184,.3)" : (v>=0 ? "rgba(56,189,248,.7)" : "rgba(239,68,68,.7)"));
+  charts.pctMonth = new Chart(document.getElementById("pctMonthChart").getContext("2d"),{
+    type:"bar", data:{labels, datasets:[{label:"Rendimento %", data, backgroundColor:colors, borderRadius:4}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=> c.parsed.y===null ? "Capitale non inserito" : fmtPct(c.parsed.y/100)}}},
+      scales:{x:{ticks:{color:"#94a3b8"}, grid:{display:false}},
+        y:{ticks:{color:"#94a3b8", callback:v=>v+"%"}, grid:{color:"rgba(148,163,184,.1)"}}}}
+  });
+}
 function renderWinrateChart(){
   destroyChart("winrate");
   const monthly = calcAllMonthsForYear(state.activeYear);
@@ -860,7 +887,7 @@ function renderDurationChart(){
   });
 }
 function renderAllCharts(){
-  renderEquityChart(); renderMonthlyChart(); renderWinrateChart();
+  renderEquityChart(); renderMonthlyChart(); renderPctMonthChart(); renderWinrateChart();
   renderOutcomeChart(); renderDirectionChart(); renderDurationChart();
 }
 
@@ -935,10 +962,15 @@ function init(){
   document.getElementById("equityFrom").value=`${y}-01-01`;
   document.getElementById("equityTo").value=`${y}-12-31`;
 
+  // Carica da Firebase, ma non sovrascrive la UI mentre l'utente sta scrivendo
+  let firstLoad = true;
   loadFromFirebase(() => {
-    // All'apertura: tutti gli anni e mesi compressi
-    state.expandedYears = {};
-    state.expandedMonths = {};
+    if(firstLoad){
+      state.expandedYears = {};
+      state.expandedMonths = {};
+      firstLoad = false;
+      save();
+    }
     renderAll();
   });
 
