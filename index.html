@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Journal</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+  :root{
+    --bg:#0f172a;--panel:#1e293b;--panel2:#273449;--border:#334155;
+    --text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--green:#22c55e;
+    --red:#ef4444;--yellow:#facc15;--orange:#fb923c;--purple:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  header{background:linear-gradient(135deg,#1e3a8a,#0f172a);padding:14px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:18px;letter-spacing:.4px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:7px 13px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s}
+  button:hover{background:#334155;border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#0f172a;font-weight:600;border-color:var(--accent)}
+  button.primary:hover{background:#7dd3fc}
+  button.danger{background:#7f1d1d;border-color:#991b1b}
+  button.small{padding:4px 8px;font-size:12px}
+  button.icon{background:transparent;border:1px solid transparent;padding:4px 6px;font-size:15px;line-height:1}
+  button.icon:hover{background:var(--panel2);border-color:var(--border)}
+  select.year-select{width:auto;min-width:95px;font-size:13px;font-weight:600}
+  main{padding:16px 22px;max-width:1600px;margin:0 auto}
+  section{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+  section h2{margin:0 0 12px;font-size:14px;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
+  .kpi .label{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+  .kpi .value{font-size:19px;font-weight:700}
+  .kpi .value.pos{color:var(--green)} .kpi .value.neg{color:var(--red)} .kpi .value.neutral{color:var(--accent)}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;background:var(--panel2);position:sticky;top:0;letter-spacing:.4px}
+  tbody tr:hover{background:rgba(56,189,248,.06)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  input,select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-size:13px;width:100%;font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  .pos{color:var(--green)} .neg{color:var(--red)} .muted{color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:1000px){.grid2,.grid3{grid-template-columns:1fr}}
+  .note{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--accent);padding:11px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:200}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .chart-container{position:relative;height:340px;width:100%}
+  .chart-container.small{height:230px}
+  .chart-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+  .btn-group{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .btn-group button{border:none;border-radius:0;background:var(--panel2);padding:6px 11px;font-size:12px}
+  .btn-group button.active{background:var(--accent);color:#0f172a;font-weight:600}
+  .btn-group button:not(:last-child){border-right:1px solid var(--border)}
+  #customRangeWrap input{min-width:130px}
+  .equity-stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+  .equity-stats strong{color:var(--text);font-size:14px;margin-left:4px}
+  .news-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);font-size:13px;margin-bottom:4px}
+  .news-row.past{opacity:.45}
+  .news-row.upcoming{background:rgba(250,204,21,.08);border-color:#a16207}
+  .news-time{font-weight:700;color:var(--accent);min-width:56px;font-variant-numeric:tabular-nums}
+  .news-ccy{font-weight:700;color:var(--yellow);min-width:42px}
+  .news-title{flex:1;white-space:normal}
+  .news-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.4px}
+  .news-empty{color:var(--muted);padding:14px;text-align:center;font-size:13px}
+  .news-refresh{font-size:11px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+  .year-row{cursor:pointer;font-weight:700;background:rgba(30,58,138,.35);font-size:14px}
+  .year-row:hover{background:rgba(30,58,138,.55)}
+  .year-row .toggle{display:inline-block;width:18px;text-align:center;color:var(--accent);font-weight:700}
+  .year-row .badge-count{display:inline-block;background:var(--panel2);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px;font-weight:500}
+  .month-row{cursor:pointer;font-weight:600;transition:.1s;background:rgba(56,189,248,.04)}
+  .month-row:hover{background:rgba(56,189,248,.12)}
+  .month-row .toggle{display:inline-block;width:18px;text-align:center;color:var(--accent);font-weight:700}
+  .month-row .badge-count{display:inline-block;background:var(--panel2);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px;font-weight:500}
+  .month-row.open{background:rgba(56,189,248,.10)}
+  .subtable-wrap{background:rgba(15,23,42,.65);border-radius:8px;margin:4px 0 8px;padding:4px 6px}
+  .subtable{width:100%;border-collapse:collapse;font-size:12.5px}
+  .subtable th{background:transparent;font-size:10px;color:var(--muted);border-bottom:1px solid var(--border);padding:6px 8px;position:static}
+  .subtable td{padding:6px 8px;border-bottom:1px solid rgba(51,65,85,.5)}
+  .subtable tr:last-child td{border-bottom:none}
+  .subtable tr:hover{background:rgba(56,189,248,.05)}
+  .editor-row td{background:rgba(56,189,248,.05);padding:10px 8px!important}
+  .editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+  .editor-grid label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .editor-actions{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+  .time-group{display:inline-flex;align-items:center;gap:2px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:3px 5px}
+  .time-group:focus-within{border-color:var(--accent)}
+  .time-group input{width:30px!important;text-align:center;border:none!important;background:transparent!important;padding:2px 0!important;font-variant-numeric:tabular-nums;font-size:12.5px;font-family:inherit;-moz-appearance:textfield}
+  .time-group input::-webkit-outer-spin-button,.time-group input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .time-group .sep{color:var(--muted);font-weight:700;font-size:12px}
+  .time-display{font-variant-numeric:tabular-nums;color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Trading Journal</h1>
+  <div class="toolbar">
+    <select id="yearSelect" class="year-select" onchange="onYearChange()"></select>
+    <button class="small" onclick="addYear()">➕ Nuovo anno</button>
+    <button onclick="exportJSON()">⬇️ Export JSON</button>
+    <button onclick="document.getElementById('importFile').click()">⬆️ Import JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    <button class="danger" onclick="resetAll()">🗑️ Reset</button>
+  </div>
+</header>
+<main>
+  <section id="newsSection">
+    <h2>🔴 Notizie ad Alto Impatto — Oggi
+      <button class="small" onclick="loadHighImpactNews(true)">🔄 Aggiorna</button>
+      <span class="news-refresh" id="newsRefresh"></span>
+    </h2>
+    <div id="newsPanel"><div class="news-empty">Caricamento...</div></div>
+  </section>
+  <div class="kpis" id="kpis"></div>
+  <section>
+    <h2>📋 Diario Trade <span id="activeYearTitle" style="color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0"></span>
+      <span style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)">
+          Aggiungi in:
+          <select id="addMonthSelect" style="width:auto;min-width:130px;font-size:12px">
+            <option value="">Mese corrente</option>
+          </select>
+        </label>
+        <button class="primary small" onclick="addTrade()">➕ Aggiungi Trade</button>
+        <button class="small" onclick="addTodayTrade()">📅 Oggi</button>
+      </span>
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:28px"></th>
+          <th>Periodo / Mese</th>
+          <th class="num">Giorni Op.</th>
+          <th class="num">Capitale Iniz.</th>
+          <th class="num">Capitale Fin.</th>
+          <th class="num">Profitto Netto</th>
+          <th class="num">Cumulato</th>
+          <th class="num">Rend. %</th>
+          <th class="num">N° Trade</th>
+          <th class="num">Long</th>
+          <th class="num">Short</th>
+          <th class="num">Trade/G.</th>
+          <th class="num">Durata Media</th>
+          <th class="num">TP</th>
+          <th class="num">SL</th>
+          <th class="num">BE</th>
+          <th class="num">Win Rate</th>
+          <th class="num">Profit Factor</th>
+        </tr></thead>
+        <tbody id="treeBody"></tbody>
+      </table>
+    </div>
+    <div class="note">💡 Clicca su un anno per espandere i mesi, clicca su un mese per espandere i trade. Usa ✏️ per modificare, 🗑️ per eliminare. Il capitale iniziale del mese è modificabile in giallo.</div>
+  </section>
+  <section>
+    <h2>📈 Equity Line — Curva dei Profitti</h2>
+    <div class="chart-controls">
+      <div class="btn-group" id="equityRangeBtns">
+        <button data-range="day" onclick="setEquityRange('day')">Giorno</button>
+        <button data-range="week" onclick="setEquityRange('week')">Settimana</button>
+        <button data-range="month" onclick="setEquityRange('month')">Mese</button>
+        <button data-range="3m" onclick="setEquityRange('3m')">3 Mesi</button>
+        <button data-range="year" class="active" onclick="setEquityRange('year')">Anno</button>
+        <button data-range="custom" onclick="setEquityRange('custom')">Personalizzato</button>
+      </div>
+      <div id="customRangeWrap" style="display:none;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="muted" style="font-size:12px">Da</label>
+        <input type="date" id="equityFrom" onchange="renderEquityChart()">
+        <label class="muted" style="font-size:12px">A</label>
+        <input type="date" id="equityTo" onchange="renderEquityChart()">
+      </div>
+      <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer">
+        <input type="checkbox" id="equityShowCapital" checked onchange="renderEquityChart()" style="width:auto"> Mostra capitale base
+      </label>
+    </div>
+    <div class="chart-container"><canvas id="equityChart"></canvas></div>
+    <div class="equity-stats" id="equityStats"></div>
+  </section>
+  <div class="grid2">
+    <section><h2>📊 P&L Mensile</h2><div class="chart-container small"><canvas id="monthlyChart"></canvas></div></section>
+    <section><h2>🎯 Win Rate Mensile</h2><div class="chart-container small"><canvas id="winrateChart"></canvas></div></section>
+  </div>
+  <div class="grid3">
+    <section><h2>🥧 Esiti</h2><div class="chart-container small"><canvas id="outcomeChart"></canvas></div></section>
+    <section><h2>⚖️ Long vs Short</h2><div class="chart-container small"><canvas id="directionChart"></canvas></div></section>
+    <section><h2>⏱️ Durata Media</h2><div class="chart-container small"><canvas id="durationChart"></canvas></div></section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== FIREBASE CONFIG ===================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDSy1jiluR7s7cRy_EBzdVeNrAaaXJtXJA",
+  authDomain: "trading-journal-2c7d0.firebaseapp.com",
+  databaseURL: "https://trading-journal-2c7d0-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "trading-journal-2c7d0",
+  storageBucket: "trading-journal-2c7d0.firebasestorage.app",
+  messagingSenderId: "409961385601",
+  appId: "1:409961385601:web:d1ad5af843fe9026fbc780",
+  measurementId: "G-SJCF6D1N55"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const DB_PATH = "tradingJournal";
+
+/* ===================== COSTANTI ===================== */
+const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+const DAYS = ["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
+
+let state = {
+  capitali: {},
+  trades: [],
+  expandedYears: {},
+  expandedMonths: {},
+  editingId: null,
+  activeYear: new Date().getFullYear()
+};
+let equityRange = "year";
+let charts = {};
+let newsCache = { data:null, ts:0 };
+
+/* ===================== UTILITÀ ===================== */
+function parseDate(s){ if(!s) return null; const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); }
+function toISODate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function getYear(s){ return s ? String(parseDate(s).getFullYear()) : ""; }
+function monthName(s){ return s ? MONTHS[parseDate(s).getMonth()] : ""; }
+function monthKey(year, m){ return `${year}-${m}`; }
+function dayName(s){ return s ? DAYS[(parseDate(s).getDay()+6)%7] : ""; }
+function isWeekend(s){ const d=parseDate(s); return d && (d.getDay()===0||d.getDay()===6); }
+function isHolidayOrWeekend(s){ return isWeekend(s); }
+function parseTimeToSec(t){
+  if(!t) return null;
+  const p = String(t).split(":").map(Number);
+  if(p.length<2 || p.some(isNaN)) return null;
+  const [h,m,s=0] = p;
+  return h*3600 + m*60 + s;
+}
+function secToParts(sec){
+  if(sec===null||sec===undefined) return {h:"",m:"",s:""};
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+  return { h:String(h).padStart(2,"0"), m:String(m).padStart(2,"0"), s:String(s).padStart(2,"0") };
+}
+function calcDurationSec(o,c){
+  const a=parseTimeToSec(o), b=parseTimeToSec(c);
+  if(a===null||b===null) return null;
+  let d=b-a; if(d<0) d+=86400; return d;
+}
+function fmtDuration(s){
+  if(s===null||s===undefined||!isFinite(s)) return "—";
+  if(s<60) return `${Math.round(s)}s`;
+  if(s<3600) return `${Math.floor(s/60)}m ${String(Math.round(s%60)).padStart(2,"0")}s`;
+  return `${Math.floor(s/3600)}h ${String(Math.floor((s%3600)/60)).padStart(2,"0")}m ${String(Math.round(s%60)).padStart(2,"0")}s`;
+}
+function fmtEuro(v,d=2){ if(!isFinite(v)) return v>0?"∞":"—"; return v.toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d})+" €"; }
+function fmtNum(v,d=2){ if(!isFinite(v)) return v>0?"∞":"—"; return v.toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmtPct(v){ if(!isFinite(v)) return v>0?"∞":"—"; return (v*100).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+"%"; }
+function clsSign(v){ return v>0?"pos":(v<0?"neg":"muted"); }
+
+/* ===================== PERSISTENZA FIREBASE ===================== */
+function save(){
+  db.ref(DB_PATH).set(state).catch(err => console.error("Errore salvataggio Firebase:", err));
+}
+function loadFromFirebase(callback){
+  db.ref(DB_PATH).on("value", (snapshot) => {
+    const data = snapshot.val();
+    if(data && data.trades){
+      state = data;
+      if(!state.capitali) state.capitali = {};
+      if(!state.expandedYears) state.expandedYears = {};
+      if(!state.expandedMonths) state.expandedMonths = {};
+      if(state.editingId === undefined) state.editingId = null;
+      if(!state.activeYear) state.activeYear = new Date().getFullYear();
+    }
+    if(callback) callback();
+  }, (err) => {
+    console.error("Errore lettura Firebase:", err);
+    if(callback) callback();
+  });
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download=`trading-journal-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url); toast("✅ Dati esportati");
+}
+function importJSON(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{ try{ const p=JSON.parse(e.target.result); if(!p.trades) throw new Error("Formato non valido"); state=p; save(); renderAll(); toast("✅ Dati importati"); }catch(err){ alert("Errore: "+err.message); } };
+  r.readAsText(f); ev.target.value="";
+}
+function resetAll(){
+  if(!confirm("Cancellare tutti i dati (anche sul cloud)?")) return;
+  state={capitali:{},trades:[],expandedYears:{},expandedMonths:{},editingId:null,activeYear:new Date().getFullYear()}; save(); renderAll(); toast("🗑️ Azzerato");
+}
+
+/* ===================== ANNI / MESI ===================== */
+function getYears(){
+  const set = new Set();
+  const nowY = new Date().getFullYear();
+  set.add(nowY);
+  set.add(nowY+1);
+  state.trades.forEach(t=>{ if(t.date) set.add(parseInt(getYear(t.date),10)); });
+  Object.keys(state.capitali).forEach(k=>{ const y=parseInt(k.split("-")[0],10); if(!isNaN(y)) set.add(y); });
+  Object.keys(state.expandedMonths).forEach(k=>{ const y=parseInt(k.split("-")[0],10); if(!isNaN(y)) set.add(y); });
+  return [...set].sort((a,b)=>a-b);
+}
+function onYearChange(){
+  state.activeYear = parseInt(document.getElementById("yearSelect").value,10);
+  state.expandedYears[state.activeYear] = false;
+  save();
+  renderAll();
+}
+function addYear(){
+  const y = prompt("Inserisci l'anno da aggiungere (es. 2028):", (new Date().getFullYear()+2));
+  if(!y) return;
+  const yNum = parseInt(y,10);
+  if(isNaN(yNum) || yNum < 2000 || yNum > 2100){ alert("Anno non valido"); return; }
+  state.expandedYears[yNum] = false;
+  state.activeYear = yNum;
+  save();
+  renderAll();
+  toast("➕ Anno " + yNum + " aggiunto");
+}
+function updateCapital(year, month, value){
+  const key = monthKey(year, month);
+  const n = parseFloat(value);
+  if(isNaN(n)) delete state.capitali[key]; else state.capitali[key] = n;
+  save(); renderAll();
+}
+
+/* ===================== TRADE ===================== */
+function newId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function addTrade(){
+  const sel = document.getElementById("addMonthSelect").value;
+  const today = new Date();
+  const year = state.activeYear;
+  let dateStr;
+  if(sel){
+    const monthIdx = MONTHS.indexOf(sel);
+    const maxDay = new Date(year, monthIdx+1, 0).getDate();
+    const day = Math.min(today.getDate(), maxDay);
+    dateStr = `${year}-${String(monthIdx+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  } else {
+    if(today.getFullYear() === year) dateStr = toISODate(today);
+    else dateStr = `${year}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+  }
+  const t = { id:newId(), date:dateStr, dir:"", open:"", close:"", outcome:"", pnl:"", note:"" };
+  state.trades.push(t);
+  const mk = monthKey(year, monthName(dateStr));
+  state.expandedYears[year] = true;
+  state.expandedMonths[mk] = true;
+  state.editingId = t.id;
+  save();
+  renderAll();
+  setTimeout(()=>{
+    const el = document.getElementById("editor-"+t.id);
+    if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+  }, 80);
+  toast("➕ Nuovo trade aggiunto ("+dateStr+")");
+}
+function addTodayTrade(){
+  document.getElementById("addMonthSelect").value = "";
+  addTrade();
+}
+function updateTrade(id, field, value){
+  const t = state.trades.find(x=>x.id===id); if(!t) return;
+  t[field] = value; save(); renderAll();
+}
+function deleteTrade(id){
+  if(!confirm("Eliminare questo trade?")) return;
+  state.trades = state.trades.filter(x=>x.id!==id);
+  if(state.editingId === id) state.editingId = null;
+  save(); renderAll(); toast("🗑️ Eliminato");
+}
+function toggleYear(y){ state.expandedYears[y] = !state.expandedYears[y]; save(); renderTree(); }
+function toggleMonth(key){ state.expandedMonths[key] = !state.expandedMonths[key]; save(); renderTree(); }
+function startEdit(id){ state.editingId = id; renderTree(); setTimeout(()=>{ const el=document.getElementById("editor-"+id); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },50); }
+function cancelEdit(){ state.editingId = null; renderTree(); }
+function saveEdit(id){ state.editingId = null; save(); renderAll(); toast("✅ Trade aggiornato"); }
+
+/* ===================== TIME INPUT ===================== */
+function timeGroupInner(value, handlerAttr){
+  const {h,m,s} = secToParts(parseTimeToSec(value));
+  return `
+    <span class="time-group" data-handler="${handlerAttr}">
+      <input type="number" min="0" max="23" value="${h}" placeholder="00" data-part="h"
+        oninput="timeInput(this, 0)" onkeydown="timeKeyNav(event, this)" onblur="commitTime(this)" onfocus="this.select()">
+      <span class="sep">:</span>
+      <input type="number" min="0" max="59" value="${m}" placeholder="00" data-part="m"
+        oninput="timeInput(this, 1)" onkeydown="timeKeyNav(event, this)" onblur="commitTime(this)" onfocus="this.select()">
+      <span class="sep">:</span>
+      <input type="number" min="0" max="59" value="${s}" placeholder="00" data-part="s"
+        oninput="timeInput(this, 2)" onkeydown="timeKeyNav(event, this)" onblur="commitTime(this)" onfocus="this.select()">
+    </span>
+  `;
+}
+function timeInput(input, partIdx){
+  let v = input.value.replace(/\D/g, '');
+  if(v.length > 2) v = v.slice(-2);
+  const max = partIdx === 0 ? 23 : 59;
+  if(v !== ""){ const n = parseInt(v,10); if(n > max) v = String(max); }
+  input.value = v;
+  if(v.length === 2){
+    const grp = input.parentElement;
+    const inputs = grp.querySelectorAll('input');
+    if(partIdx < inputs.length-1){
+      inputs[partIdx+1].focus();
+    } else {
+      commitTime(input);
+    }
+  }
+  updateDurationLive(input);
+}
+function timeKeyNav(ev, input){
+  const grp = input.parentElement;
+  const inputs = [...grp.querySelectorAll('input')];
+  const idx = inputs.indexOf(input);
+  if(ev.key === "Backspace" && input.value === "" && idx > 0){
+    inputs[idx-1].focus();
+    ev.preventDefault();
+  }
+  if(ev.key === ":" && idx < inputs.length-1){
+    inputs[idx+1].focus();
+    ev.preventDefault();
+  }
+  if(ev.key === "Enter"){
+    commitTime(input);
+    input.blur();
+  }
+}
+function commitTime(input){
+  const grp = input.parentElement;
+  const inputs = [...grp.querySelectorAll('input')];
+  const h = Math.min(23, Math.max(0, parseInt(inputs[0].value||"0",10)||0));
+  const m = Math.min(59, Math.max(0, parseInt(inputs[1].value||"0",10)||0));
+  const s = Math.min(59, Math.max(0, parseInt(inputs[2].value||"0",10)||0));
+  const allEmpty = inputs.every(i=>i.value==="");
+  const timeStr = allEmpty ? "" : `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  const handler = grp.dataset.handler;
+  if(handler && handler.includes("|")){
+    const [fn, id] = handler.split("|");
+    const t = state.trades.find(x=>x.id===id);
+    if(t){
+      if(fn === "saveTimeOpen") t.open = timeStr;
+      else if(fn === "saveTimeClose") t.close = timeStr;
+      save();
+      updateDurationLive(input);
+    }
+  }
+}
+function updateDurationLive(input){
+  const editorRow = input.closest(".editor-row");
+  if(!editorRow) return;
+  const grpOpen = editorRow.querySelector('[data-handler^="saveTimeOpen"]');
+  const grpClose = editorRow.querySelector('[data-handler^="saveTimeClose"]');
+  if(!grpOpen || !grpClose) return;
+  const readTime = grp => {
+    const ins = [...grp.querySelectorAll('input')];
+    if(ins.every(i=>i.value==="")) return "";
+    return `${String(parseInt(ins[0].value||"0",10)||0).padStart(2,"0")}:${String(parseInt(ins[1].value||"0",10)||0).padStart(2,"0")}:${String(parseInt(ins[2].value||"0",10)||0).padStart(2,"0")}`;
+  };
+  const dur = calcDurationSec(readTime(grpOpen), readTime(grpClose));
+  const durSpan = editorRow.querySelector(".durata-calc");
+  if(durSpan){
+    durSpan.textContent = dur !== null ? fmtDuration(dur) : "—";
+    durSpan.style.color = dur !== null ? "var(--accent)" : "var(--muted)";
+  }
+}
+
+/* ===================== CALCOLI ===================== */
+function getTradePnl(t){ const v=parseFloat(t.pnl); return isNaN(v)?0:v; }
+function getTradesByMonthKey(key){
+  const [y, m] = key.split("-");
+  return state.trades.filter(t=>t.date && getYear(t.date)===y && monthName(t.date)===m);
+}
+function calcMonthStats(key){
+  const [year, month] = key.split("-");
+  const tr = getTradesByMonthKey(key);
+  const numTrades=tr.length;
+  const longCount=tr.filter(t=>t.dir==="Long").length;
+  const shortCount=tr.filter(t=>t.dir==="Short").length;
+  const tps=tr.filter(t=>t.outcome==="TP").length;
+  const sls=tr.filter(t=>t.outcome==="SL").length;
+  const bes=tr.filter(t=>t.outcome==="BE").length;
+  const opDays=new Set();
+  tr.forEach(t=>{ if(t.date && !isHolidayOrWeekend(t.date)) opDays.add(t.date); });
+  const durs=tr.map(t=>calcDurationSec(t.open,t.close)).filter(d=>d!==null);
+  const avgDur=durs.length?durs.reduce((a,b)=>a+b,0)/durs.length:0;
+  const pnlNet=tr.reduce((s,t)=>s+getTradePnl(t),0);
+  const gw=tr.filter(t=>getTradePnl(t)>0).reduce((s,t)=>s+getTradePnl(t),0);
+  const gl=Math.abs(tr.filter(t=>getTradePnl(t)<0).reduce((s,t)=>s+getTradePnl(t),0));
+  const pf=gl>0?gw/gl:(gw>0?Infinity:0);
+  const wr=(tps+sls)>0?tps/(tps+sls):0;
+  const cap=state.capitali[key]||0;
+  const capFin=cap?cap+pnlNet:0;
+  const rend=cap?pnlNet/cap:0;
+  const tpg=opDays.size>0?numTrades/opDays.size:0;
+  return {key,year,month,numTrades,longCount,shortCount,tps,sls,bes,opDays:opDays.size,avgDur,pnlNet,profitFactor:pf,winRate:wr,capitale:cap,capitaleFin:capFin,rendimento:rend,tradePerGiorno:tpg};
+}
+function calcAllMonthsForYear(y){
+  let cum = 0;
+  return MONTHS.map(m=>{ const s=calcMonthStats(monthKey(y,m)); cum+=s.pnlNet; s.cumulative=cum; return s; });
+}
+function calcYearTotal(monthly){
+  const totalPnl=monthly.reduce((s,m)=>s+m.pnlNet,0);
+  const totalTrades=monthly.reduce((s,m)=>s+m.numTrades,0);
+  const totalLong=monthly.reduce((s,m)=>s+m.longCount,0);
+  const totalShort=monthly.reduce((s,m)=>s+m.shortCount,0);
+  const totalTP=monthly.reduce((s,m)=>s+m.tps,0);
+  const totalSL=monthly.reduce((s,m)=>s+m.sls,0);
+  const totalBE=monthly.reduce((s,m)=>s+m.bes,0);
+  const totalOpDays=monthly.reduce((s,m)=>s+m.opDays,0);
+  // FIX: capitale iniziale = capitale del primo mese con valore > 0
+  let capIniz = 0;
+  for(const m of monthly){
+    if(m.capitale && m.capitale > 0){ capIniz = m.capitale; break; }
+  }
+  const capFinale = capIniz + totalPnl;
+  const pctAnno = capIniz > 0 ? totalPnl / capIniz : 0;
+  const wr=(totalTP+totalSL)>0?totalTP/(totalTP+totalSL):0;
+  const durs=state.trades.filter(t=>t.date && getYear(t.date)===String(monthly[0]?.year)).map(t=>calcDurationSec(t.open,t.close)).filter(d=>d!==null);
+  const avgDur=durs.length?durs.reduce((a,b)=>a+b,0)/durs.length:0;
+  const gw=monthly.reduce((s,m)=>s+getTradesByMonthKey(m.key).filter(t=>getTradePnl(t)>0).reduce((ss,t)=>ss+getTradePnl(t),0),0);
+  const gl=Math.abs(monthly.reduce((s,m)=>s+getTradesByMonthKey(m.key).filter(t=>getTradePnl(t)<0).reduce((ss,t)=>ss+getTradePnl(t),0),0));
+  const pf=gl>0?gw/gl:(gw>0?Infinity:0);
+  return {totalPnl,totalTrades,totalLong,totalShort,totalTP,totalSL,totalBE,totalOpDays,capIniz,capFinale,pctAnno,winRate:wr,avgDur,profitFactor:pf};
+}
+
+/* ===================== RENDER ===================== */
+function renderYearSelect(){
+  const sel = document.getElementById("yearSelect");
+  const years = getYears();
+  sel.innerHTML = years.map(y=>`<option value="${y}" ${y===state.activeYear?"selected":""}>${y}</option>`).join("");
+}
+function renderKPIs(){
+  const monthly = calcAllMonthsForYear(state.activeYear);
+  const y = calcYearTotal(monthly);
+  const kpis = [
+    {l:"Percentuale Annua " + state.activeYear, v:fmtPct(y.pctAnno), c:clsSign(y.pctAnno)},
+    {l:"Profitto Totale " + state.activeYear, v:fmtEuro(y.totalPnl), c:clsSign(y.totalPnl)},
+    {l:"Capitale Iniziale", v:y.capIniz?fmtEuro(y.capIniz):"—", c:"neutral"},
+    {l:"Capitale Finale", v:y.capIniz?fmtEuro(y.capFinale):"—", c:clsSign(y.totalPnl)},
+    {l:"Trade Totali", v:y.totalTrades, c:"neutral"},
+    {l:"Win Rate Annuale", v:fmtPct(y.winRate), c:"neutral"},
+    {l:"TP / SL", v:`${y.totalTP} / ${y.totalSL}`, c:"neutral"},
+    {l:"Long vs Short", v:`${y.totalLong} / ${y.totalShort}`, c:"neutral"},
+    {l:"Durata Media", v:fmtDuration(y.avgDur), c:"neutral"},
+    {l:"Giorni Operativi", v:y.totalOpDays, c:"neutral"},
+    {l:"Profit Factor", v:fmtNum(y.profitFactor,2), c:y.profitFactor>=1?"pos":"neg"}
+  ];
+  document.getElementById("kpis").innerHTML=kpis.map(k=>`<div class="kpi"><div class="label">${k.l}</div><div class="value ${k.c}">${k.v}</div></div>`).join("");
+  document.getElementById("activeYearTitle").textContent = "— " + state.activeYear;
+}
+
+function renderTree(){
+  const years = getYears().slice().reverse();
+  const body = document.getElementById("treeBody");
+  let html = "";
+  years.forEach(y=>{
+    const monthly = calcAllMonthsForYear(y);
+    const yTot = calcYearTotal(monthly);
+    const isYearOpen = !!state.expandedYears[y];
+    const isActive = y === state.activeYear;
+    const yArrow = isYearOpen ? "▼" : "▶";
+    const badgeYear = yTot.totalTrades > 0 ? `<span class="badge-count">${yTot.totalTrades} trade</span>` : "";
+    html += `
+      <tr class="year-row ${isActive?'active-year':''}" onclick="toggleYear(${y})" style="${isActive?'border-left:3px solid var(--accent)':''}">
+        <td><span class="toggle">${yArrow}</span></td>
+        <td>${y} ${isActive?'<span class="muted" style="font-size:11px;font-weight:400">(attivo)</span>':''}${badgeYear}</td>
+        <td class="num">${yTot.totalOpDays}</td>
+        <td class="num">${yTot.capIniz?fmtEuro(yTot.capIniz):"—"}</td>
+        <td class="num">${yTot.capIniz?fmtEuro(yTot.capFinale):"—"}</td>
+        <td class="num ${clsSign(yTot.totalPnl)}">${fmtEuro(yTot.totalPnl)}</td>
+        <td class="num">—</td>
+        <td class="num ${clsSign(yTot.pctAnno)}">${yTot.capIniz?fmtPct(yTot.pctAnno):"—"}</td>
+        <td class="num">${yTot.totalTrades}</td>
+        <td class="num">${yTot.totalLong}</td>
+        <td class="num">${yTot.totalShort}</td>
+        <td class="num">—</td>
+        <td class="num">${fmtDuration(yTot.avgDur)}</td>
+        <td class="num">${yTot.totalTP}</td>
+        <td class="num">${yTot.totalSL}</td>
+        <td class="num">${yTot.totalBE}</td>
+        <td class="num">${fmtPct(yTot.winRate)}</td>
+        <td class="num ${yTot.profitFactor>=1?'pos':'neg'}">${fmtNum(yTot.profitFactor,2)}</td>
+      </tr>`;
+    if(isYearOpen){
+      monthly.forEach(m=>{
+        const isMonthOpen = !!state.expandedMonths[m.key];
+        const arrow = isMonthOpen ? "▼" : "▶";
+        const badgeMonth = m.numTrades > 0 ? `<span class="badge-count">${m.numTrades} trade</span>` : "";
+        html += `
+          <tr class="month-row ${isMonthOpen?'open':''}" onclick="toggleMonth('${m.key}')">
+            <td></td>
+            <td style="padding-left:22px"><span class="toggle">${arrow}</span>${m.month}${badgeMonth}</td>
+            <td class="num">${m.opDays}</td>
+            <td class="num" onclick="event.stopPropagation()">
+              <input type="number" step="0.01" value="${state.capitali[m.key]??""}" placeholder="0"
+                onchange="updateCapital(${y}, '${m.month}', this.value)"
+                style="width:100px;text-align:right;background:#3f3f1a;border-color:#a16207">
+            </td>
+            <td class="num">${m.capitale?fmtEuro(m.capitaleFin):"—"}</td>
+            <td class="num ${clsSign(m.pnlNet)}">${fmtEuro(m.pnlNet)}</td>
+            <td class="num ${clsSign(m.cumulative)}">${fmtEuro(m.cumulative)}</td>
+            <td class="num ${clsSign(m.rendimento)}">${m.capitale?fmtPct(m.rendimento):"—"}</td>
+            <td class="num">${m.numTrades}</td>
+            <td class="num">${m.longCount}</td>
+            <td class="num">${m.shortCount}</td>
+            <td class="num">${fmtNum(m.tradePerGiorno,2)}</td>
+            <td class="num">${fmtDuration(m.avgDur)}</td>
+            <td class="num">${m.tps}</td>
+            <td class="num">${m.sls}</td>
+            <td class="num">${m.bes}</td>
+            <td class="num">${fmtPct(m.winRate)}</td>
+            <td class="num ${m.profitFactor>=1?'pos':'neg'}">${fmtNum(m.profitFactor,2)}</td>
+          </tr>`;
+        if(isMonthOpen){
+          const trades = getTradesByMonthKey(m.key).sort((a,b)=>{
+            if((a.date||"")!==(b.date||"")) return (a.date||"").localeCompare(b.date||"");
+            return (a.open||"").localeCompare(b.open||"");
+          });
+          let sub = "";
+          if(trades.length === 0){
+            sub = `<div style="text-align:center;color:var(--muted);padding:14px;font-size:12px">
+              Nessun trade in ${m.month} ${y}. Usa il selettore mese in alto e clicca <strong>Aggiungi Trade</strong>.
+            </div>`;
+          } else {
+            const idxM = monthly.findIndex(x=>x.key===m.key);
+            let runCum = idxM > 0 ? monthly[idxM-1].cumulative : 0;
+            sub += `<div class="subtable-wrap"><table class="subtable">
+              <thead><tr>
+                <th>Data</th><th>Giorno</th><th>Direzione</th>
+                <th>Apertura</th><th>Chiusura</th><th class="num">Durata</th><th>Esito</th>
+                <th class="num">P&L (€)</th><th class="num">Cumulato</th><th>Note / Setup</th><th></th>
+              </tr></thead><tbody>`;
+            trades.forEach(t=>{
+              runCum += getTradePnl(t);
+              const dur = calcDurationSec(t.open, t.close);
+              const isEditing = state.editingId === t.id;
+              if(isEditing){
+                sub += renderEditorRow(t);
+              } else {
+                sub += `
+                  <tr data-id="${t.id}">
+                    <td>${t.date||"—"}</td>
+                    <td>${t.date?dayName(t.date):"—"}</td>
+                    <td>${t.dir?`<span class="${t.dir==='Long'?'pos':'neg'}">${t.dir}</span>`:'<span class="muted">—</span>'}</td>
+                    <td class="time-display">${t.open||"—"}</td>
+                    <td class="time-display">${t.close||"—"}</td>
+                    <td class="num">${dur!==null?fmtDuration(dur):"—"}</td>
+                    <td>${t.outcome?`<span class="${t.outcome==='TP'?'pos':t.outcome==='SL'?'neg':'muted'}">${t.outcome}</span>`:'<span class="muted">—</span>'}</td>
+                    <td class="num ${clsSign(getTradePnl(t))}">${fmtEuro(getTradePnl(t))}</td>
+                    <td class="num ${clsSign(runCum)}">${fmtEuro(runCum)}</td>
+                    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${t.note||'<span class="muted">—</span>'}</td>
+                    <td>
+                      <div class="row-actions">
+                        <button class="icon" onclick="startEdit('${t.id}')" title="Modifica">✏️</button>
+                        <button class="icon" onclick="deleteTrade('${t.id}')" title="Elimina">🗑️</button>
+                      </div>
+                    </td>
+                  </tr>`;
+              }
+            });
+            sub += `</tbody></table></div>`;
+          }
+          html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${sub}</td></tr>`;
+        }
+      });
+    }
+  });
+  body.innerHTML = html;
+}
+
+function renderEditorRow(t){
+  const dur = calcDurationSec(t.open, t.close);
+  return `<tr class="editor-row" id="editor-${t.id}">
+    <td colspan="11">
+      <div class="editor-grid">
+        <label>Data
+          <input type="date" value="${t.date||""}" onchange="updateTrade('${t.id}','date',this.value)">
+        </label>
+        <label>Direzione
+          <select onchange="updateTrade('${t.id}','dir',this.value)">
+            <option value="" ${!t.dir?"selected":""}>—</option>
+            <option value="Long" ${t.dir==="Long"?"selected":""}>Long</option>
+            <option value="Short" ${t.dir==="Short"?"selected":""}>Short</option>
+          </select>
+        </label>
+        <label>Ora Apertura (HH:MM:SS)
+          ${timeGroupInner(t.open, `saveTimeOpen|${t.id}`)}
+        </label>
+        <label>Ora Chiusura (HH:MM:SS)
+          ${timeGroupInner(t.close, `saveTimeClose|${t.id}`)}
+        </label>
+        <label>Durata calcolata
+          <span class="durata-calc" style="padding:7px 0;font-weight:600;color:${dur!==null?'var(--accent)':'var(--muted)'}">${dur!==null?fmtDuration(dur):"—"}</span>
+        </label>
+        <label>Esito
+          <select onchange="updateTrade('${t.id}','outcome',this.value)">
+            <option value="" ${!t.outcome?"selected":""}>—</option>
+            <option value="TP" ${t.outcome==="TP"?"selected":""}>TP</option>
+            <option value="SL" ${t.outcome==="SL"?"selected":""}>SL</option>
+            <option value="BE" ${t.outcome==="BE"?"selected":""}>BE</option>
+          </select>
+        </label>
+        <label>P&L (€)
+          <input type="number" step="0.01" value="${t.pnl||""}" placeholder="0"
+            onchange="updateTrade('${t.id}','pnl',this.value)" style="text-align:right">
+        </label>
+        <label style="grid-column:span 2">Note / Setup Renko
+          <input type="text" value="${t.note||""}" placeholder="Setup..."
+            onchange="updateTrade('${t.id}','note',this.value)">
+        </label>
+      </div>
+      <div class="editor-actions">
+        <button onclick="cancelEdit()">Annulla</button>
+        <button class="primary" onclick="saveEdit('${t.id}')">💾 Salva</button>
+      </div>
+    </td>
+  </tr>`;
+}
+
+/* ===================== GRAFICI ===================== */
+function destroyChart(k){ if(charts[k]){ charts[k].destroy(); delete charts[k]; } }
+function setEquityRange(range){
+  equityRange=range;
+  document.querySelectorAll("#equityRangeBtns button").forEach(b=>b.classList.toggle("active",b.dataset.range===range));
+  document.getElementById("customRangeWrap").style.display=range==="custom"?"flex":"none";
+  renderEquityChart();
+}
+function computeEquityData(year){
+  const sorted = state.trades.filter(t=>t.date && getYear(t.date)===String(year)).sort((a,b)=>{
+    if(a.date!==b.date) return a.date.localeCompare(b.date);
+    return (a.open||"").localeCompare(b.open||"");
+  });
+  let cum=0;
+  return sorted.map(t=>{ cum+=getTradePnl(t); return {date:t.date,pnl:getTradePnl(t),cum}; });
+}
+function filterEquityByRange(data){
+  if(data.length===0) return data;
+  const now=new Date(); let from,to;
+  const activeY = state.activeYear;
+  if(equityRange==="day"){ from=new Date(now); from.setHours(0,0,0,0); to=new Date(now); to.setHours(23,59,59,999); }
+  else if(equityRange==="week"){ from=new Date(now); from.setDate(now.getDate()-6); from.setHours(0,0,0,0); to=new Date(now); to.setHours(23,59,59,999); }
+  else if(equityRange==="month"){ from=new Date(now.getFullYear(),now.getMonth(),1); to=new Date(now.getFullYear(),now.getMonth()+1,0,23,59,59,999); }
+  else if(equityRange==="3m"){ from=new Date(now); from.setMonth(now.getMonth()-3); from.setHours(0,0,0,0); to=new Date(now); to.setHours(23,59,59,999); }
+  else if(equityRange==="year"){ from=new Date(activeY,0,1); to=new Date(activeY,11,31,23,59,59,999); }
+  else if(equityRange==="custom"){
+    const f=document.getElementById("equityFrom").value;
+    const t=document.getElementById("equityTo").value;
+    from=f?parseDate(f):null; to=t?new Date(parseDate(t).getTime()+86399000):null;
+  }
+  return data.filter(d=>{ const dt=parseDate(d.date); if(from&&dt<from) return false; if(to&&dt>to) return false; return true; });
+}
+function renderEquityChart(){
+  destroyChart("equity");
+  const all = computeEquityData(state.activeYear);
+  const filtered = filterEquityByRange(all);
+  const showCap = document.getElementById("equityShowCapital").checked;
+  const labels = filtered.map(d=>d.date);
+  const datasets = [];
+  const monthly = calcAllMonthsForYear(state.activeYear);
+  let capBase = 0;
+  for(const m of monthly){ if(m.capitale){ capBase = m.capitale; break; } }
+  if(showCap && capBase > 0){
+    datasets.push({label:"Capitale base", data: filtered.map(()=>capBase), borderColor:"#94a3b8", borderDash:[6,4], borderWidth:1, pointRadius:0, tension:0});
+  }
+  let baseCum = 0;
+  if(filtered.length > 0){
+    const firstDate = filtered[0].date;
+    const prior = all.filter(d=>d.date < firstDate);
+    if(prior.length > 0) baseCum = prior[prior.length-1].cum;
+  }
+  const equityData = filtered.map(d=>capBase + (d.cum - baseCum));
+  datasets.push({label:"Equity (€)", data: equityData, borderColor:"#38bdf8", backgroundColor:"rgba(56,189,248,.15)", fill:true, tension:.25, pointRadius: filtered.length>60?0:3, pointHoverRadius:5, borderWidth:2});
+  charts.equity = new Chart(document.getElementById("equityChart").getContext("2d"),{
+    type:"line", data:{labels, datasets},
+    options:{responsive:true, maintainAspectRatio:false, interaction:{mode:"index", intersect:false},
+      plugins:{legend:{labels:{color:"#e2e8f0"}}, tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmtEuro(c.parsed.y)}`, afterBody:items=>{const i=items[0].dataIndex; const d=filtered[i]; if(!d) return ""; return `P&L: ${fmtEuro(d.pnl)} | Cum: ${fmtEuro(d.cum)}`;}}}},
+      scales:{x:{ticks:{color:"#94a3b8", maxRotation:45, autoSkip:true, maxTicksLimit:12}, grid:{color:"rgba(148,163,184,.1)"}}, y:{ticks:{color:"#94a3b8", callback:v=>fmtEuro(v,0)}, grid:{color:"rgba(148,163,184,.1)"}}}}
+  });
+  const periodPnl = filtered.reduce((s,d)=>s+d.pnl,0);
+  const startEq = equityData[0] ?? 0;
+  const endEq = equityData[equityData.length-1] ?? 0;
+  const minEq = equityData.length?Math.min(...equityData):0;
+  const maxEq = equityData.length?Math.max(...equityData):0;
+  let maxDD=0, peak=-Infinity;
+  equityData.forEach(v=>{ if(v>peak) peak=v; const cur=peak-v; if(cur>maxDD) maxDD=cur; });
+  document.getElementById("equityStats").innerHTML=`
+    <div>P&L periodo: <strong class="${clsSign(periodPnl)}">${fmtEuro(periodPnl)}</strong></div>
+    <div>Equity inizio: <strong>${fmtEuro(startEq)}</strong></div>
+    <div>Equity fine: <strong>${fmtEuro(endEq)}</strong></div>
+    <div>Min / Max: <strong>${fmtEuro(minEq)} / ${fmtEuro(maxEq)}</strong></div>
+    <div>Max Drawdown: <strong class="neg">${fmtEuro(maxDD)}</strong></div>
+    <div>Trade: <strong>${filtered.length}</strong></div>`;
+}
+function renderMonthlyChart(){
+  destroyChart("monthly");
+  const monthly = calcAllMonthsForYear(state.activeYear);
+  const labels = monthly.map(m=>m.month.slice(0,3));
+  const data = monthly.map(m=>m.pnlNet);
+  const colors = data.map(v=>v>=0?"rgba(34,197,94,.7)":"rgba(239,68,68,.7)");
+  charts.monthly = new Chart(document.getElementById("monthlyChart").getContext("2d"),{
+    type:"bar", data:{labels, datasets:[{label:"P&L €", data, backgroundColor:colors, borderRadius:4}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmtEuro(c.parsed.y)}}},
+      scales:{x:{ticks:{color:"#94a3b8"}, grid:{display:false}},
+        y:{ticks:{color:"#94a3b8", callback:v=>fmtEuro(v,0)}, grid:{color:"rgba(148,163,184,.1)"}}}}
+  });
+}
+function renderWinrateChart(){
+  destroyChart("winrate");
+  const monthly = calcAllMonthsForYear(state.activeYear);
+  const labels = monthly.map(m=>m.month.slice(0,3));
+  const data = monthly.map(m=>m.winRate*100);
+  charts.winrate = new Chart(document.getElementById("winrateChart").getContext("2d"),{
+    type:"line", data:{labels, datasets:[{label:"Win Rate %", data, borderColor:"#a78bfa", backgroundColor:"rgba(167,139,250,.2)", fill:true, tension:.25, pointRadius:3}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmtPct(c.parsed.y/100)}}},
+      scales:{x:{ticks:{color:"#94a3b8"}, grid:{display:false}},
+        y:{min:0, max:100, ticks:{color:"#94a3b8", callback:v=>v+"%"}, grid:{color:"rgba(148,163,184,.1)"}}}}
+  });
+}
+function renderOutcomeChart(){
+  destroyChart("outcome");
+  const y = calcYearTotal(calcAllMonthsForYear(state.activeYear));
+  charts.outcome = new Chart(document.getElementById("outcomeChart").getContext("2d"),{
+    type:"doughnut", data:{labels:["TP","SL","BE"], datasets:[{data:[y.totalTP,y.totalSL,y.totalBE], backgroundColor:["#22c55e","#ef4444","#94a3b8"], borderColor:"#1e293b", borderWidth:2}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:"#e2e8f0"}}}}
+  });
+}
+function renderDirectionChart(){
+  destroyChart("direction");
+  const y = calcYearTotal(calcAllMonthsForYear(state.activeYear));
+  charts.direction = new Chart(document.getElementById("directionChart").getContext("2d"),{
+    type:"doughnut", data:{labels:["Long","Short"], datasets:[{data:[y.totalLong,y.totalShort], backgroundColor:["#38bdf8","#fb923c"], borderColor:"#1e293b", borderWidth:2}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:"#e2e8f0"}}}}
+  });
+}
+function renderDurationChart(){
+  destroyChart("duration");
+  const monthly = calcAllMonthsForYear(state.activeYear);
+  const labels = monthly.map(m=>m.month.slice(0,3));
+  const data = monthly.map(m=>m.avgDur/60);
+  charts.duration = new Chart(document.getElementById("durationChart").getContext("2d"),{
+    type:"bar", data:{labels, datasets:[{label:"Durata media (min)", data, backgroundColor:"rgba(251,146,60,.7)", borderRadius:4}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmtNum(c.parsed.y,1)+" min"}}},
+      scales:{x:{ticks:{color:"#94a3b8"}, grid:{display:false}},
+        y:{ticks:{color:"#94a3b8", callback:v=>v+"m"}, grid:{color:"rgba(148,163,184,.1)"}}}}
+  });
+}
+function renderAllCharts(){
+  renderEquityChart(); renderMonthlyChart(); renderWinrateChart();
+  renderOutcomeChart(); renderDirectionChart(); renderDurationChart();
+}
+
+/* ===================== NEWS ===================== */
+async function fetchCalendar(){
+  const now=Date.now();
+  if(newsCache.data && (now-newsCache.ts)<30*60*1000) return newsCache.data;
+  const url = "https://biquote.io/api/calendar?importance=high&limit=200";
+  const res = await fetch(url, { cache:"no-store" });
+  if(!res.ok) throw new Error("HTTP " + res.status);
+  const json = await res.json();
+  if(!Array.isArray(json)) throw new Error("Formato inatteso");
+  newsCache = { data:json, ts:now };
+  return json;
+}
+async function loadHighImpactNews(force){
+  if(force) newsCache.ts=0;
+  const panel=document.getElementById("newsPanel");
+  const refreshLbl=document.getElementById("newsRefresh");
+  panel.innerHTML=`<div class="news-empty">⏳ Caricamento notizie...</div>`;
+  refreshLbl.textContent="";
+  try{
+    const events=await fetchCalendar();
+    const todayStr=toISODate(new Date());
+    const normalized=events.map(e=>{
+      const rawTime = e.time || e.date || "";
+      const dt = new Date(rawTime);
+      return {
+        dt,
+        dateStr: isNaN(dt) ? "" : toISODate(dt),
+        currency: e.currency || e.countryCode || "",
+        title: e.name || e.title || "",
+        importance: (e.importance || "").toString().toLowerCase()
+      };
+    }).filter(e=>e.dateStr && e.importance === "high");
+    const todayHigh = normalized.filter(e=> e.dateStr === todayStr);
+    if(todayHigh.length === 0){
+      panel.innerHTML=`<div class="news-empty">✅ Nessuna notizia ad alto impatto oggi (${todayStr}).</div>`;
+      refreshLbl.textContent=`Ultimo controllo: ${new Date().toLocaleTimeString("it-IT")}`;
+      return;
+    }
+    todayHigh.sort((a,b)=> a.dt - b.dt);
+    const nowTs=Date.now();
+    panel.innerHTML=todayHigh.map(e=>{
+      const isPast=e.dt.getTime()<nowTs;
+      const time=e.dt.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+      return `<div class="news-row ${isPast?"past":"upcoming"}"><span class="news-time">${time}</span><span class="news-ccy">${e.currency}</span><span class="news-title">${e.title}</span><span class="news-badge">HIGH</span></div>`;
+    }).join("");
+    refreshLbl.textContent=`Ultimo aggiornamento: ${new Date().toLocaleTimeString("it-IT")} · ${todayHigh.length} eventi`;
+  }catch(err){
+    panel.innerHTML=`<div class="news-empty">⚠️ Impossibile caricare le notizie: ${err.message}.<br>Riprova tra qualche minuto.</div>`;
+    refreshLbl.textContent="";
+  }
+}
+
+/* ===================== RENDER ALL ===================== */
+function renderAll(){
+  renderYearSelect();
+  renderKPIs();
+  renderTree();
+  renderAllCharts();
+}
+
+let toastTimer;
+function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2200); }
+
+/* ===================== INIT ===================== */
+function init(){
+  const ms = document.getElementById("addMonthSelect");
+  ms.innerHTML = `<option value="">Mese corrente</option>` + MONTHS.map(m=>`<option value="${m}">${m}</option>`).join("");
+  const y = new Date().getFullYear();
+  document.getElementById("equityFrom").value=`${y}-01-01`;
+  document.getElementById("equityTo").value=`${y}-12-31`;
+
+  loadFromFirebase(() => {
+    // All'apertura: tutti gli anni e mesi compressi
+    state.expandedYears = {};
+    state.expandedMonths = {};
+    renderAll();
+  });
+
+  loadHighImpactNews();
+  setInterval(()=>{ if(!document.hidden) loadHighImpactNews(); },30*60*1000);
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+</script>
+</body>
+</html>
