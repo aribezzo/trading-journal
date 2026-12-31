@@ -77,14 +77,14 @@
     color:var(--accent); text-transform:uppercase; letter-spacing:.8px;
     display:flex; align-items:center; gap:8px; flex-wrap:wrap;
   }
-  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:16px}
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:10px; margin-bottom:16px}
   .kpi{
     background:linear-gradient(160deg, rgba(30,41,70,.95), rgba(17,25,45,.9));
-    border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+    border:1px solid var(--border); border-radius:11px; padding:11px 13px;
     font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
   }
-  .kpi .label{color:var(--muted); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; line-height:1.3}
-  .kpi .value{font-size:24px; font-weight:700; line-height:1.2; letter-spacing:.2px}
+  .kpi .label{color:var(--muted); font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.45px; margin-bottom:5px; line-height:1.25}
+  .kpi .value{font-size:20px; font-weight:700; line-height:1.2; letter-spacing:.1px}
   .kpi .value.pos{color:var(--green)} .kpi .value.neg{color:var(--red)} .kpi .value.neutral{color:var(--accent)}
   .table-wrap{overflow-x:auto; border-radius:10px}
   table{width:100%; border-collapse:collapse; font-size:13px}
@@ -147,6 +147,10 @@
     color:var(--muted); font-size:11px; padding:1px 8px; border-radius:999px; margin-left:6px; font-weight:600}
   .month-row.open{background:rgba(56,189,248,.12)}
 
+  /* Barra vista anno sempre visibile */
+  .year-view-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    padding:8px 12px; background:rgba(7,12,24,.65); border:1px solid var(--border); border-radius:10px; margin:4px 0 8px}
+
   .subtable-wrap{background:rgba(7,12,24,.65); border-radius:10px; margin:6px 0 8px; padding:6px}
   .subtable{width:100%; border-collapse:collapse; font-size:13px}
   .subtable th{background:transparent; font-size:10px; color:var(--muted); border-bottom:1px solid var(--border); padding:6px 8px; position:static}
@@ -201,7 +205,7 @@
     text-transform:uppercase; letter-spacing:.6px}
 
   /* Calendario Annuale (12 mesi) */
-  .year-cal-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px; margin-top:10px}
+  .year-cal-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px; margin-top:6px}
   .year-cal-month{
     border-radius:12px; border:1px solid rgba(99,125,185,.25);
     background:rgba(17,25,45,.75); padding:12px 14px; cursor:pointer;
@@ -277,7 +281,7 @@
         <tbody id="treeBody"></tbody>
       </table>
     </div>
-    <div class="note">💡 Clicca su un anno per aprirlo: avrai i pulsanti <strong>📅 Calendario</strong> (12 mesi) e <strong>📋 Lista</strong>. Cliccando su un mese nel calendario annuale si apre direttamente il calendario dei suoi giorni.</div>
+    <div class="note">💡 Clicca su un anno per aprirlo: avrai i pulsanti <strong>📅 Calendario</strong> (12 mesi) e <strong>📋 Lista</strong> sempre visibili in alto. Cliccando su un mese nel calendario annuale si apre direttamente il calendario dei suoi giorni.</div>
   </section>
   <section>
     <h2>📈 Equity Line — Curva dei Profitti</h2>
@@ -492,18 +496,16 @@ function selectDay(key, dateStr){
     }, 50);
   }
 }
-
-/* Clic su un mese dal calendario annuale: apre l'anno, apre quel mese in vista calendario giorni, e scrolla */
 function openMonthFromYear(key, y){
   state.expandedYears[y] = true;
   state.expandedMonths[key] = true;
   state.monthView[key] = "calendar";
-  state.yearView[y] = "calendar";
+  state.yearView[y] = "list"; // così vedi il mese espanso nella tabella
   save();
   renderTree();
   setTimeout(()=>{
     const el = document.getElementById("month-block-"+key);
-    if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+    if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
   }, 60);
 }
 
@@ -531,6 +533,7 @@ function addTrade(){
   const yr = parseInt(getYear(dateStr),10);
   const mk = monthKey(yr, monthName(dateStr));
   state.expandedYears[yr] = true;
+  state.yearView[yr] = "list";
   state.expandedMonths[mk] = true;
   state.monthView[mk] = "calendar";
   state.selectedDay[mk] = dateStr;
@@ -565,7 +568,9 @@ function startEdit(id){
     const yr = getYear(t.date);
     const mk = monthKey(yr, monthName(t.date));
     state.expandedYears[yr] = true;
+    state.yearView[yr] = "list";
     state.expandedMonths[mk] = true;
+    state.monthView[mk] = "calendar";
     state.selectedDay[mk] = t.date;
   }
   state.editingId = id;
@@ -579,7 +584,9 @@ function quickAddInDay(dateStr){
   state.trades.push(t);
   const yr = getYear(dateStr), mk = monthKey(yr, monthName(dateStr));
   state.expandedYears[yr] = true;
+  state.yearView[yr] = "list";
   state.expandedMonths[mk] = true;
+  state.monthView[mk] = "calendar";
   state.selectedDay[mk] = dateStr;
   state.editingId = t.id;
   save();
@@ -748,6 +755,19 @@ function renderKPIs(){
   document.getElementById("activeYearTitle").textContent = "— " + state.activeYear;
 }
 
+/* ===== Barra vista annuale (sempre visibile in entrambe le viste) ===== */
+function yearViewBarHTML(y, currentView){
+  return `
+    <div class="year-view-bar">
+      <div class="cal-title">${currentView === "calendar" ? "📅 " + y + " — Calendario Annuale (12 Mesi)" : "📋 " + y + " — Lista Mesi"}</div>
+      <div class="view-toggle">
+        <button class="${currentView==='calendar'?'active':''}" onclick="event.stopPropagation();setYearView(${y},'calendar')">📅 Calendario</button>
+        <button class="${currentView==='list'?'active':''}" onclick="event.stopPropagation();setYearView(${y},'list')">📋 Lista</button>
+      </div>
+    </div>
+  `;
+}
+
 /* ===== Calendario Annuale (12 mesi) ===== */
 function renderYearCalendar(y, monthly){
   let cells = "";
@@ -764,25 +784,14 @@ function renderYearCalendar(y, monthly){
         <div class="ycm-name">${m.month} <span class="arrow">▶</span></div>
         ${m.numTrades > 0 ? `
           <div class="ycm-pnl ${clsSign(pnl)}">${pnl>=0?'+':''}${fmtEuro(pnl)}</div>
-          <div class="ycm-pct">${cap>0?fmtPct(m.rendimento):(m.numTrades>0?"— %":"—")}</div>
-          <div class="ycm-line">${m.numTrades} ${m.numTrades===1?'Trade':'Trade'} · ${m.tps} TP · ${m.sls} SL</div>
+          <div class="ycm-pct">${cap>0?fmtPct(m.rendimento):"— %"}</div>
+          <div class="ycm-line">${m.numTrades} Trade · ${m.tps} TP · ${m.sls} SL</div>
         ` : `
           <div class="ycm-pct" style="margin-top:6px">Nessun trade</div>
         `}
       </div>`;
   });
-  const currentView = state.yearView[y] || "calendar";
-  return `
-    <div class="cal-wrap">
-      <div class="cal-toolbar">
-        <div class="cal-title">📅 ${y} — Calendario Annuale (12 Mesi)</div>
-        <div class="view-toggle">
-          <button class="${currentView==='calendar'?'active':''}" onclick="event.stopPropagation();setYearView(${y},'calendar')">📅 Calendario</button>
-          <button class="${currentView==='list'?'active':''}" onclick="event.stopPropagation();setYearView(${y},'list')">📋 Lista</button>
-        </div>
-      </div>
-      <div class="year-cal-grid">${cells}</div>
-    </div>`;
+  return `<div class="cal-wrap">${yearViewBarHTML(y, "calendar")}<div class="year-cal-grid">${cells}</div></div>`;
 }
 
 /* ===== Calendario mensile (giorni) ===== */
@@ -961,11 +970,12 @@ function renderTree(){
 
     if(isYearOpen){
       const yView = state.yearView[y] || "calendar";
+      // Barra vista anno SEMPRE visibile in cima al blocco espanso
       if(yView === "calendar"){
-        // Vista calendario annuale (12 mesi)
         html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${renderYearCalendar(y, monthly)}</td></tr>`;
       } else {
-        // Vista lista annuale (mesi in tabella)
+        // Vista lista mesi: barra vista anno + righe mesi
+        html += `<tr><td colspan="18" style="padding:0;border-bottom:none"><div class="cal-wrap">${yearViewBarHTML(y, "list")}</div></td></tr>`;
         monthly.forEach(m=>{
           const isMonthOpen = !!state.expandedMonths[m.key];
           const arrow = isMonthOpen ? "▼" : "▶";
@@ -1110,7 +1120,7 @@ function renderEquityChart(){
   charts.equity = new Chart(document.getElementById("equityChart").getContext("2d"),{
     type:"line", data:{labels, datasets},
     options:{responsive:true, maintainAspectRatio:false, interaction:{mode:"index", intersect:false},
-      plugins:{legend:{labels:{color:"#e2e8f0", font:{size:12}}}, tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmtEuro(c.parsed.y)}`, afterBody:items=>{const i=items[0].dataIndex; const d=filtered[i]; if(!d) return ""; return `P&L: ${fmtEuro(d.pnl)} | Cum: ${fmtEuro(d.cum)}`;}}}},
+      plugins:{legend:{labels:{color:"#e2e8f0", font:{size:12}}}, tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmtEuro(c.parsed.y)}`, afterBody:items=>{const i=items[0].dataIndex; const d=filtered[i]; if(!d) return ""; return `P&L: ${fmtEuro(d.pnl)} | Totale: ${fmtEuro(d.cum)}`;}}}},
       scales:{x:{ticks:{color:"#94a3b8", maxRotation:45, autoSkip:true, maxTicksLimit:12}, grid:{color:"rgba(148,163,184,.1)"}}, y:{ticks:{color:"#94a3b8", callback:v=>fmtEuro(v,0)}, grid:{color:"rgba(148,163,184,.1)"}}}}
   });
   const periodPnl = filtered.reduce((s,d)=>s+d.pnl,0);
