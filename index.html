@@ -46,8 +46,7 @@
   input:focus,select:focus{outline:none;border-color:var(--accent)}
   .pos{color:var(--green)} .neg{color:var(--red)} .muted{color:var(--muted)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  @media(max-width:1000px){.grid2,.grid3{grid-template-columns:1fr}}
+  @media(max-width:1000px){.grid2{grid-template-columns:1fr}}
   .note{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5}
   .toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--accent);padding:11px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:200}
   .toast.show{opacity:1;transform:translateY(0)}
@@ -95,6 +94,32 @@
   .time-group input::-webkit-outer-spin-button,.time-group input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .time-group .sep{color:var(--muted);font-weight:700;font-size:12px}
   .time-display{font-variant-numeric:tabular-nums;color:var(--text)}
+
+  /* ===== CALENDARIO MENSILE ===== */
+  .cal-wrap{margin:6px 0 10px;padding:8px;background:rgba(15,23,42,.55);border-radius:10px}
+  .cal-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}
+  .cal-title{font-weight:700;letter-spacing:.3px}
+  .view-toggle{display:flex;gap:6px}
+  .view-toggle button{font-size:12px;padding:5px 10px}
+  .view-toggle button.active{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-dow{font-size:11px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.5px;padding:4px 0;font-weight:600}
+  .cal-cell{min-height:96px;border-radius:8px;border:1px solid rgba(51,65,85,.6);background:rgba(15,23,42,.55);padding:6px 7px;position:relative;display:flex;flex-direction:column;gap:2px;cursor:pointer;transition:.12s}
+  .cal-cell:hover{border-color:var(--accent)}
+  .cal-cell.empty{background:transparent;border-color:transparent;cursor:default;opacity:.25}
+  .cal-cell .cal-daynum{font-size:11px;color:var(--muted);text-align:right;line-height:1}
+  .cal-cell .cal-pnl{font-size:13px;font-weight:700;margin-top:2px;line-height:1.15}
+  .cal-cell .cal-line{font-size:11px;color:#cbd5e1;line-height:1.25}
+  .cal-cell .cal-pct{font-size:10px;color:var(--muted);line-height:1.1}
+  .cal-cell.pos-bg{background:rgba(22,101,52,.32);border-color:rgba(34,197,94,.45)}
+  .cal-cell.pos-bg.strong{background:rgba(22,101,52,.55);border-color:rgba(34,197,94,.7)}
+  .cal-cell.neg-bg{background:rgba(127,29,29,.32);border-color:rgba(239,68,68,.45)}
+  .cal-cell.neg-bg.strong{background:rgba(127,29,29,.55);border-color:rgba(239,68,68,.7)}
+  .cal-cell.today{outline:2px solid var(--accent);outline-offset:-2px}
+  .cal-cell .cal-actions{position:absolute;bottom:4px;right:4px;display:flex;gap:2px;opacity:.7}
+  .cal-cell .cal-actions button{padding:2px 5px;font-size:11px;background:rgba(15,23,42,.7);border:1px solid var(--border);border-radius:5px;color:var(--text)}
+  .cal-day-trades{margin:6px 0 2px;padding:8px;border:1px dashed rgba(56,189,248,.45);border-radius:8px;background:rgba(15,23,42,.7)}
+  .cal-day-trades h4{margin:0 0 6px;font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -156,7 +181,7 @@
         <tbody id="treeBody"></tbody>
       </table>
     </div>
-    <div class="note">💡 Clicca su un anno per espandere i mesi, clicca su un mese per espandere i trade. Usa ✏️ per modificare, 🗑️ per eliminare. Il capitale iniziale del mese è modificabile in giallo.</div>
+    <div class="note">💡 Clicca su un anno per espandere i mesi; clicca su un mese per aprire il <strong>calendario mensile</strong>. Clicca su un giorno per aprire/modificare i suoi trade, oppure passa a <strong>📋 Lista</strong> per la vista cronologica.</div>
   </section>
   <section>
     <h2>📈 Equity Line — Curva dei Profitti</h2>
@@ -216,6 +241,7 @@ const DB_PATH = "tradingJournal";
 /* ===================== COSTANTI ===================== */
 const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
 const DAYS = ["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
+const DOW_CAL = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
 
 let state = {
   capitali: {},
@@ -223,7 +249,9 @@ let state = {
   expandedYears: {},
   expandedMonths: {},
   editingId: null,
-  activeYear: new Date().getFullYear()
+  activeYear: new Date().getFullYear(),
+  monthView: {},
+  selectedDay: {}
 };
 let equityRange = "year";
 let charts = {};
@@ -270,7 +298,7 @@ function clsSign(v){ return v>0?"pos":(v<0?"neg":"muted"); }
 /* ===================== PERSISTENZA FIREBASE ===================== */
 function save(){
   suppressFirebaseRender = true;
-  db.ref(DB_PATH).set(state).then(()=>{ setTimeout(()=>{ suppressFirebaseRender = false; }, 200); }).catch(err => { console.error("Errore salvataggio Firebase:", err); suppressFirebaseRender = false; });
+  db.ref(DB_PATH).set(state).then(()=>{ setTimeout(()=>{ suppressFirebaseRender = false; }, 250); }).catch(err => { console.error("Errore salvataggio Firebase:", err); suppressFirebaseRender = false; });
 }
 function loadFromFirebase(callback){
   db.ref(DB_PATH).on("value", (snapshot) => {
@@ -281,6 +309,8 @@ function loadFromFirebase(callback){
       if(!state.capitali) state.capitali = {};
       if(!state.expandedYears) state.expandedYears = {};
       if(!state.expandedMonths) state.expandedMonths = {};
+      if(!state.monthView) state.monthView = {};
+      if(!state.selectedDay) state.selectedDay = {};
       if(state.editingId === undefined) state.editingId = null;
       if(!state.activeYear) state.activeYear = new Date().getFullYear();
     }
@@ -300,12 +330,12 @@ function exportJSON(){
 function importJSON(ev){
   const f=ev.target.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=e=>{ try{ const p=JSON.parse(e.target.result); if(!p.trades) throw new Error("Formato non valido"); state=p; save(); renderAll(); toast("✅ Dati importati"); }catch(err){ alert("Errore: "+err.message); } };
+  r.onload=e=>{ try{ const p=JSON.parse(e.target.result); if(!p.trades) throw new Error("Formato non valido"); state=p; if(!state.monthView) state.monthView={}; if(!state.selectedDay) state.selectedDay={}; save(); renderAll(); toast("✅ Dati importati"); }catch(err){ alert("Errore: "+err.message); } };
   r.readAsText(f); ev.target.value="";
 }
 function resetAll(){
   if(!confirm("Cancellare tutti i dati (anche sul cloud)?")) return;
-  state={capitali:{},trades:[],expandedYears:{},expandedMonths:{},editingId:null,activeYear:new Date().getFullYear()}; save(); renderAll(); toast("🗑️ Azzerato");
+  state={capitali:{},trades:[],expandedYears:{},expandedMonths:{},editingId:null,activeYear:new Date().getFullYear(),monthView:{},selectedDay:{}}; save(); renderAll(); toast("🗑️ Azzerato");
 }
 
 /* ===================== ANNI / MESI ===================== */
@@ -342,6 +372,23 @@ function updateCapital(year, month, value){
   if(isNaN(n)) delete state.capitali[key]; else state.capitali[key] = n;
   save(); renderAll();
 }
+function toggleYear(y){ state.expandedYears[y] = !state.expandedYears[y]; save(); renderTree(); }
+function toggleMonth(key){
+  state.expandedMonths[key] = !state.expandedMonths[key];
+  if(state.expandedMonths[key] && !state.monthView[key]) state.monthView[key] = "calendar";
+  save(); renderTree();
+}
+function setMonthView(key, view){ state.monthView[key] = view; save(); renderTree(); }
+function selectDay(key, dateStr){
+  state.selectedDay[key] = (state.selectedDay[key] === dateStr) ? null : dateStr;
+  renderTree();
+  if(state.selectedDay[key]){
+    setTimeout(()=>{
+      const el = document.getElementById("day-"+dateStr);
+      if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
+    }, 50);
+  }
+}
 
 /* ===================== TRADE ===================== */
 function newId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -356,7 +403,6 @@ function addTrade(){
     const day = Math.min(today.getDate(), maxDay);
     dateStr = `${year}-${String(monthIdx+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
   } else {
-    // Se l'anno attivo è quello corrente, usa la data di oggi; altrimenti usa oggi come giorno/mese ma nell'anno attivo
     if(today.getFullYear() === year) dateStr = toISODate(today);
     else {
       const maxDay = new Date(year, today.getMonth()+1, 0).getDate();
@@ -367,11 +413,11 @@ function addTrade(){
   state.trades.push(t);
   const yr = parseInt(getYear(dateStr),10);
   const mk = monthKey(yr, monthName(dateStr));
-  // Assicura che l'anno e il mese del nuovo trade siano espansi e visibili
   state.expandedYears[yr] = true;
   state.expandedMonths[mk] = true;
+  state.selectedDay[mk] = dateStr;
   state.editingId = t.id;
-  state.activeYear = yr; // porta l'anno attivo su quello del trade appena creato
+  state.activeYear = yr;
   save();
   renderAll();
   setTimeout(()=>{
@@ -395,11 +441,34 @@ function deleteTrade(id){
   if(state.editingId === id) state.editingId = null;
   save(); renderAll(); toast("🗑️ Eliminato");
 }
-function toggleYear(y){ state.expandedYears[y] = !state.expandedYears[y]; save(); renderTree(); }
-function toggleMonth(key){ state.expandedMonths[key] = !state.expandedMonths[key]; save(); renderTree(); }
-function startEdit(id){ state.editingId = id; renderTree(); setTimeout(()=>{ const el=document.getElementById("editor-"+id); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },50); }
+function startEdit(id){
+  const t = state.trades.find(x=>x.id===id);
+  if(t){
+    const yr = getYear(t.date);
+    const mk = monthKey(yr, monthName(t.date));
+    state.expandedYears[yr] = true;
+    state.expandedMonths[mk] = true;
+    state.selectedDay[mk] = t.date;
+  }
+  state.editingId = id;
+  renderTree();
+  setTimeout(()=>{ const el=document.getElementById("editor-"+id); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },50);
+}
 function cancelEdit(){ state.editingId = null; renderTree(); }
 function saveEdit(id){ state.editingId = null; save(); renderAll(); toast("✅ Trade aggiornato"); }
+function quickAddInDay(dateStr){
+  const t = { id:newId(), date:dateStr, dir:"", open:"", close:"", outcome:"", pnl:"", note:"" };
+  state.trades.push(t);
+  const yr = getYear(dateStr), mk = monthKey(yr, monthName(dateStr));
+  state.expandedYears[yr] = true;
+  state.expandedMonths[mk] = true;
+  state.selectedDay[mk] = dateStr;
+  state.editingId = t.id;
+  save();
+  renderAll();
+  setTimeout(()=>{ const el=document.getElementById("editor-"+t.id); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); }, 100);
+  toast("➕ Trade aggiunto il " + dateStr);
+}
 
 /* ===================== TIME INPUT ===================== */
 function timeGroupInner(value, handlerAttr){
@@ -426,11 +495,8 @@ function timeInput(input, partIdx){
   if(v.length === 2){
     const grp = input.parentElement;
     const inputs = grp.querySelectorAll('input');
-    if(partIdx < inputs.length-1){
-      inputs[partIdx+1].focus();
-    } else {
-      commitTime(input);
-    }
+    if(partIdx < inputs.length-1) inputs[partIdx+1].focus();
+    else commitTime(input);
   }
   updateDurationLive(input);
 }
@@ -438,18 +504,9 @@ function timeKeyNav(ev, input){
   const grp = input.parentElement;
   const inputs = [...grp.querySelectorAll('input')];
   const idx = inputs.indexOf(input);
-  if(ev.key === "Backspace" && input.value === "" && idx > 0){
-    inputs[idx-1].focus();
-    ev.preventDefault();
-  }
-  if(ev.key === ":" && idx < inputs.length-1){
-    inputs[idx+1].focus();
-    ev.preventDefault();
-  }
-  if(ev.key === "Enter"){
-    commitTime(input);
-    input.blur();
-  }
+  if(ev.key === "Backspace" && input.value === "" && idx > 0){ inputs[idx-1].focus(); ev.preventDefault(); }
+  if(ev.key === ":" && idx < inputs.length-1){ inputs[idx+1].focus(); ev.preventDefault(); }
+  if(ev.key === "Enter"){ commitTime(input); input.blur(); }
 }
 function commitTime(input){
   const grp = input.parentElement;
@@ -496,6 +553,9 @@ function getTradesByMonthKey(key){
   const [y, m] = key.split("-");
   return state.trades.filter(t=>t.date && getYear(t.date)===y && monthName(t.date)===m);
 }
+function getTradesByDate(dateStr){
+  return state.trades.filter(t=>t.date===dateStr);
+}
 function calcMonthStats(key){
   const [year, month] = key.split("-");
   const tr = getTradesByMonthKey(key);
@@ -534,9 +594,7 @@ function calcYearTotal(monthly){
   const totalBE=monthly.reduce((s,m)=>s+m.bes,0);
   const totalOpDays=monthly.reduce((s,m)=>s+m.opDays,0);
   let capIniz = 0;
-  for(const m of monthly){
-    if(m.capitale && m.capitale > 0){ capIniz = m.capitale; break; }
-  }
+  for(const m of monthly){ if(m.capitale && m.capitale > 0){ capIniz = m.capitale; break; } }
   const capFinale = capIniz + totalPnl;
   const pctAnno = capIniz > 0 ? totalPnl / capIniz : 0;
   const wr=(totalTP+totalSL)>0?totalTP/(totalTP+totalSL):0;
@@ -572,6 +630,165 @@ function renderKPIs(){
   ];
   document.getElementById("kpis").innerHTML=kpis.map(k=>`<div class="kpi"><div class="label">${k.l}</div><div class="value ${k.c}">${k.v}</div></div>`).join("");
   document.getElementById("activeYearTitle").textContent = "— " + state.activeYear;
+}
+
+/* ===== Calendario mensile ===== */
+function renderMonthCalendar(m, y){
+  const [yearNum, monthIdx] = (()=>{ const idx = MONTHS.indexOf(m.month); return [y, idx]; })();
+  const firstDay = new Date(yearNum, monthIdx, 1);
+  const daysInMonth = new Date(yearNum, monthIdx+1, 0).getDate();
+  // lunedì = 0 ... domenica = 6
+  const startOffset = (firstDay.getDay() + 6) % 7;
+  const todayStr = toISODate(new Date());
+  const cap = m.capitale || 0;
+
+  // raggruppa trade per giorno
+  const byDay = {};
+  getTradesByMonthKey(m.key).forEach(t=>{
+    if(!byDay[t.date]) byDay[t.date] = [];
+    byDay[t.date].push(t);
+  });
+
+  // trova il max P&L giornaliero per intensità sfondo
+  let maxAbsPnl = 0;
+  Object.values(byDay).forEach(list=>{
+    const p = list.reduce((s,t)=>s+getTradePnl(t),0);
+    if(Math.abs(p) > maxAbsPnl) maxAbsPnl = Math.abs(p);
+  });
+
+  let cells = DOW_CAL.map(d=>`<div class="cal-dow">${d}</div>`).join("");
+  for(let i=0;i<startOffset;i++) cells += `<div class="cal-cell empty"></div>`;
+  for(let d=1; d<=daysInMonth; d++){
+    const dateStr = `${yearNum}-${String(monthIdx+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const dayTrades = byDay[dateStr] || [];
+    const pnl = dayTrades.reduce((s,t)=>s+getTradePnl(t),0);
+    const num = dayTrades.length;
+    const tp = dayTrades.filter(t=>t.outcome==="TP").length;
+    const sl = dayTrades.filter(t=>t.outcome==="SL").length;
+    const pct = cap > 0 ? pnl / cap : null;
+
+    let cls = "cal-cell";
+    if(dayTrades.length > 0){
+      if(pnl > 0){ cls += " pos-bg"; if(maxAbsPnl > 0 && pnl/maxAbsPnl > 0.6) cls += " strong"; }
+      else if(pnl < 0){ cls += " neg-bg"; if(maxAbsPnl > 0 && Math.abs(pnl)/maxAbsPnl > 0.6) cls += " strong"; }
+    }
+    if(dateStr === todayStr) cls += " today";
+    const isSelected = state.selectedDay[m.key] === dateStr;
+
+    cells += `
+      <div class="${cls}" onclick="selectDay('${m.key}','${dateStr}')" title="Clicca per vedere/modificare i trade del giorno">
+        <div class="cal-daynum">${d}</div>
+        ${num > 0 ? `
+          <div class="cal-pnl ${clsSign(pnl)}">${pnl>=0?'+':''}${fmtEuro(pnl)}</div>
+          <div class="cal-line">${num} ${num===1?'Scambio':'Scambi'}</div>
+          <div class="cal-line">${tp} ${tp===1?'Vittoria':'Vittorie'} · ${sl} ${sl===1?'Perdita':'Perdite'}</div>
+          ${pct!==null?`<div class="cal-pct">${fmtPct(pct)}</div>`:""}
+        `:""}
+        <div class="cal-actions">
+          <button title="Aggiungi trade in questo giorno" onclick="event.stopPropagation();quickAddInDay('${dateStr}')">➕</button>
+        </div>
+      </div>`;
+  }
+  // riempi fino a fine settimana (multipli di 7)
+  while((cells.match(/cal-cell/g)||[]).length % 7 !== 0){
+    cells += `<div class="cal-cell empty"></div>`;
+  }
+
+  // se un giorno è selezionato, mostra i suoi trade
+  let dayTradesHtml = "";
+  const selDate = state.selectedDay[m.key];
+  if(selDate){
+    const dTr = getTradesByDate(selDate).sort((a,b)=> (a.open||"").localeCompare(b.open||""));
+    dayTradesHtml = `
+      <div class="cal-day-trades" id="day-${selDate}">
+        <h4>Trade del ${selDate} (${dayName(selDate)}) — ${dTr.length} ${dTr.length===1?'trade':'trade'}</h4>
+        ${renderTradesTable(dTr, y, m, true)}
+        <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
+          <button class="small" onclick="quickAddInDay('${selDate}')">➕ Aggiungi un altro trade in questo giorno</button>
+          <button class="small" onclick="selectDay('${m.key}','${selDate}')">Chiudi</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="cal-wrap">
+      <div class="cal-toolbar">
+        <div class="cal-title">📅 ${m.month} ${y}</div>
+        <div class="view-toggle">
+          <button class="${(state.monthView[m.key]||'calendar')==='calendar'?'active':''}" onclick="event.stopPropagation();setMonthView('${m.key}','calendar')">📅 Calendario</button>
+          <button class="${state.monthView[m.key]==='list'?'active':''}" onclick="event.stopPropagation();setMonthView('${m.key}','list')">📋 Lista</button>
+        </div>
+      </div>
+      <div class="cal-grid">${cells}</div>
+      ${dayTradesHtml}
+    </div>
+  `;
+}
+
+/* ===== Tabella trade (usata sia in vista lista sia nel pannello giorno) ===== */
+function renderTradesTable(trades, y, m, compact){
+  if(trades.length === 0){
+    return `<div style="text-align:center;color:var(--muted);padding:14px;font-size:12px">
+      Nessun trade in ${m.month} ${y}. Usa il selettore mese in alto e clicca <strong>Aggiungi Trade</strong>.
+    </div>`;
+  }
+  // Calcolo cumulato progressivo su tutti i trade del mese
+  const monthly = calcAllMonthsForYear(y);
+  const idxM = monthly.findIndex(x=>x.key===m.key);
+  let runCum = idxM > 0 ? monthly[idxM-1].cumulative : 0;
+
+  let html = `<div class="subtable-wrap"><table class="subtable">
+    <thead><tr>
+      <th>Data</th><th>Giorno</th><th>Direzione</th>
+      <th>Apertura</th><th>Chiusura</th><th class="num">Durata</th><th>Esito</th>
+      <th class="num">P&L (€)</th><th class="num">Cumulato</th><th>Note / Setup</th><th></th>
+    </tr></thead><tbody>`;
+
+  // per il cumulato corretto nella tabella filtrata per giorno, partiamo dal cumulato del mese all'inizio del giorno
+  if(compact && trades.length > 0){
+    const firstDate = trades[0].date;
+    const allMonth = getTradesByMonthKey(m.key).sort((a,b)=>{
+      if((a.date||"")!==(b.date||"")) return (a.date||"").localeCompare(b.date||"");
+      return (a.open||"").localeCompare(b.open||"");
+    });
+    runCum = idxM > 0 ? monthly[idxM-1].cumulative : 0;
+    for(const t of allMonth){
+      if(t.date < firstDate) runCum += getTradePnl(t);
+      else break;
+    }
+  }
+
+  trades.forEach(t=>{
+    runCum += getTradePnl(t);
+    const dur = calcDurationSec(t.open, t.close);
+    const isEditing = state.editingId === t.id;
+    if(isEditing){
+      html += renderEditorRow(t);
+    } else {
+      html += `
+        <tr data-id="${t.id}">
+          <td>${t.date||"—"}</td>
+          <td>${t.date?dayName(t.date):"—"}</td>
+          <td>${t.dir?`<span class="${t.dir==='Long'?'pos':'neg'}">${t.dir}</span>`:'<span class="muted">—</span>'}</td>
+          <td class="time-display">${t.open||"—"}</td>
+          <td class="time-display">${t.close||"—"}</td>
+          <td class="num">${dur!==null?fmtDuration(dur):"—"}</td>
+          <td>${t.outcome?`<span class="${t.outcome==='TP'?'pos':t.outcome==='SL'?'neg':'muted'}">${t.outcome}</span>`:'<span class="muted">—</span>'}</td>
+          <td class="num ${clsSign(getTradePnl(t))}">${fmtEuro(getTradePnl(t))}</td>
+          <td class="num ${clsSign(runCum)}">${fmtEuro(runCum)}</td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${t.note||'<span class="muted">—</span>'}</td>
+          <td>
+            <div class="row-actions">
+              <button class="icon" onclick="startEdit('${t.id}')" title="Modifica">✏️</button>
+              <button class="icon" onclick="deleteTrade('${t.id}')" title="Elimina">🗑️</button>
+            </div>
+          </td>
+        </tr>`;
+    }
+  });
+  html += `</tbody></table></div>`;
+  return html;
 }
 
 function renderTree(){
@@ -637,55 +854,18 @@ function renderTree(){
             <td class="num ${m.profitFactor>=1?'pos':'neg'}">${fmtNum(m.profitFactor,2)}</td>
           </tr>`;
         if(isMonthOpen){
-          const trades = getTradesByMonthKey(m.key).sort((a,b)=>{
-            if((a.date||"")!==(b.date||"")) return (a.date||"").localeCompare(b.date||"");
-            return (a.open||"").localeCompare(b.open||"");
-          });
-          let sub = "";
-          if(trades.length === 0){
-            sub = `<div style="text-align:center;color:var(--muted);padding:14px;font-size:12px">
-              Nessun trade in ${m.month} ${y}. Usa il selettore mese in alto e clicca <strong>Aggiungi Trade</strong>.
-            </div>`;
+          const view = state.monthView[m.key] || "calendar";
+          let subHtml = "";
+          if(view === "calendar"){
+            subHtml = renderMonthCalendar(m, y);
           } else {
-            const idxM = monthly.findIndex(x=>x.key===m.key);
-            let runCum = idxM > 0 ? monthly[idxM-1].cumulative : 0;
-            sub += `<div class="subtable-wrap"><table class="subtable">
-              <thead><tr>
-                <th>Data</th><th>Giorno</th><th>Direzione</th>
-                <th>Apertura</th><th>Chiusura</th><th class="num">Durata</th><th>Esito</th>
-                <th class="num">P&L (€)</th><th class="num">Cumulato</th><th>Note / Setup</th><th></th>
-              </tr></thead><tbody>`;
-            trades.forEach(t=>{
-              runCum += getTradePnl(t);
-              const dur = calcDurationSec(t.open, t.close);
-              const isEditing = state.editingId === t.id;
-              if(isEditing){
-                sub += renderEditorRow(t);
-              } else {
-                sub += `
-                  <tr data-id="${t.id}">
-                    <td>${t.date||"—"}</td>
-                    <td>${t.date?dayName(t.date):"—"}</td>
-                    <td>${t.dir?`<span class="${t.dir==='Long'?'pos':'neg'}">${t.dir}</span>`:'<span class="muted">—</span>'}</td>
-                    <td class="time-display">${t.open||"—"}</td>
-                    <td class="time-display">${t.close||"—"}</td>
-                    <td class="num">${dur!==null?fmtDuration(dur):"—"}</td>
-                    <td>${t.outcome?`<span class="${t.outcome==='TP'?'pos':t.outcome==='SL'?'neg':'muted'}">${t.outcome}</span>`:'<span class="muted">—</span>'}</td>
-                    <td class="num ${clsSign(getTradePnl(t))}">${fmtEuro(getTradePnl(t))}</td>
-                    <td class="num ${clsSign(runCum)}">${fmtEuro(runCum)}</td>
-                    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${t.note||'<span class="muted">—</span>'}</td>
-                    <td>
-                      <div class="row-actions">
-                        <button class="icon" onclick="startEdit('${t.id}')" title="Modifica">✏️</button>
-                        <button class="icon" onclick="deleteTrade('${t.id}')" title="Elimina">🗑️</button>
-                      </div>
-                    </td>
-                  </tr>`;
-              }
+            const trades = getTradesByMonthKey(m.key).sort((a,b)=>{
+              if((a.date||"")!==(b.date||"")) return (a.date||"").localeCompare(b.date||"");
+              return (a.open||"").localeCompare(b.open||"");
             });
-            sub += `</tbody></table></div>`;
+            subHtml = renderTradesTable(trades, y, m, false);
           }
-          html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${sub}</td></tr>`;
+          html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${subHtml}</td></tr>`;
         }
       });
     }
@@ -962,12 +1142,14 @@ function init(){
   document.getElementById("equityFrom").value=`${y}-01-01`;
   document.getElementById("equityTo").value=`${y}-12-31`;
 
-  // Carica da Firebase, ma non sovrascrive la UI mentre l'utente sta scrivendo
   let firstLoad = true;
   loadFromFirebase(() => {
     if(firstLoad){
       state.expandedYears = {};
       state.expandedMonths = {};
+      // default: calendario per i mesi
+      state.monthView = state.monthView || {};
+      state.selectedDay = state.selectedDay || {};
       firstLoad = false;
       save();
     }
