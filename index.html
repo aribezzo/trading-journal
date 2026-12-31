@@ -147,7 +147,6 @@
     color:var(--muted); font-size:11px; padding:1px 8px; border-radius:999px; margin-left:6px; font-weight:600}
   .month-row.open{background:rgba(56,189,248,.12)}
 
-  /* Barra vista anno sempre visibile */
   .year-view-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
     padding:8px 12px; background:rgba(7,12,24,.65); border:1px solid var(--border); border-radius:10px; margin:4px 0 8px}
 
@@ -173,53 +172,58 @@
   .time-group .sep{color:var(--muted); font-weight:700; font-size:12px}
   .time-display{font-variant-numeric:tabular-nums; color:var(--text)}
 
-  /* Calendario mensile */
+  /* Calendario mensile (giorni) */
   .cal-wrap{margin:8px 0 10px; padding:12px; background:rgba(7,12,24,.65); border-radius:12px; border:1px solid var(--border)}
   .cal-toolbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:10px}
   .cal-title{font-weight:700; font-size:15px; letter-spacing:.3px}
-  .view-toggle{display:flex; gap:6px; flex-wrap:wrap}
-  .view-toggle button{font-size:12px; padding:6px 12px; border-radius:7px; font-weight:600}
-  .view-toggle button.active{background:linear-gradient(135deg,#38bdf8,#818cf8); color:#08111f; font-weight:700; border:none}
   .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}
-  .cal-dow{font-size:11px; color:var(--muted); text-align:center; text-transform:uppercase; letter-spacing:.6px; padding:4px 0; font-weight:700}
-  .cal-cell{min-height:96px; border-radius:10px; border:1px solid rgba(99,125,185,.22);
-    background:rgba(17,25,45,.7); padding:7px 8px; position:relative; display:flex; flex-direction:column;
+  .cal-dow{font-size:12px; color:var(--muted); text-align:center; text-transform:uppercase; letter-spacing:.6px; padding:4px 0; font-weight:700}
+  .cal-cell{min-height:112px; border-radius:10px; border:1px solid rgba(99,125,185,.22);
+    background:rgba(17,25,45,.7); padding:8px 9px; position:relative; display:flex; flex-direction:column;
     gap:3px; cursor:pointer; transition:.14s}
   .cal-cell:hover{border-color:var(--accent)}
   .cal-cell.empty{background:transparent; border-color:transparent; cursor:default; opacity:.2}
-  .cal-cell .cal-daynum{font-size:11px; color:var(--muted); text-align:right; font-weight:700; line-height:1}
-  .cal-cell .cal-pnl{font-size:14px; font-weight:700; margin-top:2px; line-height:1.15}
-  .cal-cell .cal-line{font-size:11.5px; color:#cbd5e1; line-height:1.25}
-  .cal-cell .cal-pct{font-size:10.5px; color:var(--muted); line-height:1.15; font-weight:600}
+  .cal-cell .cal-daynum{font-size:13px; color:var(--muted); text-align:right; font-weight:700; line-height:1}
+  .cal-cell .cal-pnl{font-size:17px; font-weight:700; margin-top:3px; line-height:1.15}
+  .cal-cell .cal-line{font-size:13.5px; color:#dbe4f0; line-height:1.3}
+  .cal-cell .cal-pct{font-size:13px; color:#b6c2d6; line-height:1.2; font-weight:600}
   .cal-cell.pos-bg{background:linear-gradient(160deg, rgba(16,185,129,.28), rgba(6,78,59,.35)); border-color:rgba(52,211,153,.5)}
   .cal-cell.pos-bg.strong{background:linear-gradient(160deg, rgba(16,185,129,.5), rgba(6,78,59,.55)); border-color:rgba(52,211,153,.85)}
   .cal-cell.neg-bg{background:linear-gradient(160deg, rgba(244,63,94,.28), rgba(127,29,29,.35)); border-color:rgba(251,113,133,.5)}
   .cal-cell.neg-bg.strong{background:linear-gradient(160deg, rgba(244,63,94,.5), rgba(127,29,29,.55)); border-color:rgba(251,113,133,.85)}
-  .cal-cell.today{outline:2px solid var(--accent); outline-offset:-2px}
-  .cal-cell .cal-actions{position:absolute; bottom:4px; right:4px; display:flex; gap:2px; opacity:.8}
-  .cal-cell .cal-actions button{padding:2px 5px; font-size:11px; background:rgba(7,12,24,.8);
+  /* Oggi: bordo sottile */
+  .cal-cell.today{outline:1px solid rgba(56,189,248,.55); outline-offset:-1px}
+  /* Giorno selezionato: bordo doppio luminoso + bagliore */
+  .cal-cell.selected{
+    outline:2px solid var(--accent);
+    outline-offset:-2px;
+    box-shadow:0 0 0 2px rgba(56,189,248,.35), 0 0 22px rgba(56,189,248,.45) inset;
+    background-image:linear-gradient(160deg, rgba(56,189,248,.18), rgba(56,189,248,.05));
+  }
+  .cal-cell .cal-actions{position:absolute; bottom:5px; right:5px; display:flex; gap:2px; opacity:.85}
+  .cal-cell .cal-actions button{padding:3px 6px; font-size:12px; background:rgba(7,12,24,.8);
     border:1px solid var(--border); border-radius:5px; color:var(--text)}
   .cal-day-trades{margin:10px 0 2px; padding:12px; border:1px dashed rgba(56,189,248,.55);
     border-radius:10px; background:rgba(7,12,24,.75)}
-  .cal-day-trades h4{margin:0 0 8px; font-size:12px; color:var(--accent); font-weight:700;
+  .cal-day-trades h4{margin:0 0 8px; font-size:13px; color:var(--accent); font-weight:700;
     text-transform:uppercase; letter-spacing:.6px}
 
   /* Calendario Annuale (12 mesi) */
-  .year-cal-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px; margin-top:6px}
+  .year-cal-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:12px; margin-top:6px}
   .year-cal-month{
     border-radius:12px; border:1px solid rgba(99,125,185,.25);
-    background:rgba(17,25,45,.75); padding:12px 14px; cursor:pointer;
-    transition:.15s; position:relative; min-height:132px;
-    display:flex; flex-direction:column; gap:4px;
+    background:rgba(17,25,45,.75); padding:14px 16px; cursor:pointer;
+    transition:.15s; position:relative; min-height:156px;
+    display:flex; flex-direction:column; gap:5px;
   }
   .year-cal-month:hover{border-color:var(--accent); transform:translateY(-2px); box-shadow:0 6px 16px rgba(56,189,248,.15)}
   .year-cal-month.pos-bg{background:linear-gradient(160deg, rgba(16,185,129,.22), rgba(6,78,59,.32)); border-color:rgba(52,211,153,.45)}
   .year-cal-month.neg-bg{background:linear-gradient(160deg, rgba(244,63,94,.22), rgba(127,29,29,.32)); border-color:rgba(251,113,133,.45)}
-  .year-cal-month .ycm-name{font-size:15px; font-weight:700; color:var(--text); display:flex; justify-content:space-between; align-items:center}
-  .year-cal-month .ycm-name .arrow{font-size:12px; color:var(--accent); opacity:.7}
-  .year-cal-month .ycm-pnl{font-size:18px; font-weight:700; margin-top:4px}
-  .year-cal-month .ycm-pct{font-size:13px; color:var(--muted); font-weight:600}
-  .year-cal-month .ycm-line{font-size:12.5px; color:#cbd5e1; margin-top:2px}
+  .year-cal-month .ycm-name{font-size:18px; font-weight:700; color:var(--text); display:flex; justify-content:space-between; align-items:center}
+  .year-cal-month .ycm-name .arrow{font-size:14px; color:var(--accent); opacity:.8}
+  .year-cal-month .ycm-pnl{font-size:22px; font-weight:700; margin-top:4px}
+  .year-cal-month .ycm-pct{font-size:15px; color:#cbd5e1; font-weight:600}
+  .year-cal-month .ycm-line{font-size:14px; color:#dbe4f0; margin-top:2px}
 </style>
 </head>
 <body>
@@ -260,7 +264,7 @@
       <table>
         <thead><tr>
           <th style="width:26px"></th>
-          <th>Periodo / Mese</th>
+          <th>Periodo</th>
           <th class="num">Giorni Op.</th>
           <th class="num">Capitale Iniz.</th>
           <th class="num">Capitale Fin.</th>
@@ -281,7 +285,7 @@
         <tbody id="treeBody"></tbody>
       </table>
     </div>
-    <div class="note">💡 Clicca su un anno per aprirlo: avrai i pulsanti <strong>📅 Calendario</strong> (12 mesi) e <strong>📋 Lista</strong> sempre visibili in alto. Cliccando su un mese nel calendario annuale si apre direttamente il calendario dei suoi giorni.</div>
+    <div class="note">💡 Clicca su un anno per aprire il <strong>calendario dei 12 mesi</strong>. Clicca su un mese per aprire il <strong>calendario dei giorni</strong>. Clicca su un giorno per vedere e modificare i suoi trade.</div>
   </section>
   <section>
     <h2>📈 Equity Line — Curva dei Profitti</h2>
@@ -350,8 +354,6 @@ let state = {
   expandedMonths: {},
   editingId: null,
   activeYear: new Date().getFullYear(),
-  monthView: {},
-  yearView: {},
   selectedDay: {}
 };
 let equityRange = "year";
@@ -410,8 +412,6 @@ function loadFromFirebase(callback){
       if(!state.capitali) state.capitali = {};
       if(!state.expandedYears) state.expandedYears = {};
       if(!state.expandedMonths) state.expandedMonths = {};
-      if(!state.monthView) state.monthView = {};
-      if(!state.yearView) state.yearView = {};
       if(!state.selectedDay) state.selectedDay = {};
       if(state.editingId === undefined) state.editingId = null;
       if(!state.activeYear) state.activeYear = new Date().getFullYear();
@@ -432,12 +432,12 @@ function exportJSON(){
 function importJSON(ev){
   const f=ev.target.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=e=>{ try{ const p=JSON.parse(e.target.result); if(!p.trades) throw new Error("Formato non valido"); state=p; if(!state.monthView) state.monthView={}; if(!state.yearView) state.yearView={}; if(!state.selectedDay) state.selectedDay={}; save(); renderAll(); toast("✅ Dati importati"); }catch(err){ alert("Errore: "+err.message); } };
+  r.onload=e=>{ try{ const p=JSON.parse(e.target.result); if(!p.trades) throw new Error("Formato non valido"); state=p; if(!state.selectedDay) state.selectedDay={}; save(); renderAll(); toast("✅ Dati importati"); }catch(err){ alert("Errore: "+err.message); } };
   r.readAsText(f); ev.target.value="";
 }
 function resetAll(){
   if(!confirm("Cancellare tutti i dati (anche sul cloud)?")) return;
-  state={capitali:{},trades:[],expandedYears:{},expandedMonths:{},editingId:null,activeYear:new Date().getFullYear(),monthView:{},yearView:{},selectedDay:{}}; save(); renderAll(); toast("🗑️ Azzerato");
+  state={capitali:{},trades:[],expandedYears:{},expandedMonths:{},editingId:null,activeYear:new Date().getFullYear(),selectedDay:{}}; save(); renderAll(); toast("🗑️ Azzerato");
 }
 
 /* ===================== ANNI / MESI ===================== */
@@ -476,18 +476,19 @@ function updateCapital(year, month, value){
 }
 function toggleYear(y){
   state.expandedYears[y] = !state.expandedYears[y];
-  if(state.expandedYears[y] && !state.yearView[y]) state.yearView[y] = "calendar";
   save(); renderTree();
 }
-function setYearView(y, view){ state.yearView[y] = view; save(); renderTree(); }
 function toggleMonth(key){
   state.expandedMonths[key] = !state.expandedMonths[key];
-  if(state.expandedMonths[key] && !state.monthView[key]) state.monthView[key] = "calendar";
   save(); renderTree();
 }
-function setMonthView(key, view){ state.monthView[key] = view; save(); renderTree(); }
+/* Seleziona un giorno (se già selezionato, deseleziona) */
 function selectDay(key, dateStr){
-  state.selectedDay[key] = (state.selectedDay[key] === dateStr) ? null : dateStr;
+  if(state.selectedDay[key] === dateStr){
+    state.selectedDay[key] = null;
+  } else {
+    state.selectedDay[key] = dateStr;
+  }
   renderTree();
   if(state.selectedDay[key]){
     setTimeout(()=>{
@@ -496,11 +497,10 @@ function selectDay(key, dateStr){
     }, 50);
   }
 }
+/* Clic su un mese dal calendario annuale: apre l'anno, apre quel mese (calendario giorni) e scrolla */
 function openMonthFromYear(key, y){
   state.expandedYears[y] = true;
   state.expandedMonths[key] = true;
-  state.monthView[key] = "calendar";
-  state.yearView[y] = "list"; // così vedi il mese espanso nella tabella
   save();
   renderTree();
   setTimeout(()=>{
@@ -533,9 +533,7 @@ function addTrade(){
   const yr = parseInt(getYear(dateStr),10);
   const mk = monthKey(yr, monthName(dateStr));
   state.expandedYears[yr] = true;
-  state.yearView[yr] = "list";
   state.expandedMonths[mk] = true;
-  state.monthView[mk] = "calendar";
   state.selectedDay[mk] = dateStr;
   state.editingId = t.id;
   state.activeYear = yr;
@@ -568,10 +566,8 @@ function startEdit(id){
     const yr = getYear(t.date);
     const mk = monthKey(yr, monthName(t.date));
     state.expandedYears[yr] = true;
-    state.yearView[yr] = "list";
     state.expandedMonths[mk] = true;
-    state.monthView[mk] = "calendar";
-    state.selectedDay[mk] = t.date;
+    state.selectedDay[mk] = t.date; // seleziona il giorno del trade in modifica
   }
   state.editingId = id;
   renderTree();
@@ -584,9 +580,7 @@ function quickAddInDay(dateStr){
   state.trades.push(t);
   const yr = getYear(dateStr), mk = monthKey(yr, monthName(dateStr));
   state.expandedYears[yr] = true;
-  state.yearView[yr] = "list";
   state.expandedMonths[mk] = true;
-  state.monthView[mk] = "calendar";
   state.selectedDay[mk] = dateStr;
   state.editingId = t.id;
   save();
@@ -755,19 +749,6 @@ function renderKPIs(){
   document.getElementById("activeYearTitle").textContent = "— " + state.activeYear;
 }
 
-/* ===== Barra vista annuale (sempre visibile in entrambe le viste) ===== */
-function yearViewBarHTML(y, currentView){
-  return `
-    <div class="year-view-bar">
-      <div class="cal-title">${currentView === "calendar" ? "📅 " + y + " — Calendario Annuale (12 Mesi)" : "📋 " + y + " — Lista Mesi"}</div>
-      <div class="view-toggle">
-        <button class="${currentView==='calendar'?'active':''}" onclick="event.stopPropagation();setYearView(${y},'calendar')">📅 Calendario</button>
-        <button class="${currentView==='list'?'active':''}" onclick="event.stopPropagation();setYearView(${y},'list')">📋 Lista</button>
-      </div>
-    </div>
-  `;
-}
-
 /* ===== Calendario Annuale (12 mesi) ===== */
 function renderYearCalendar(y, monthly){
   let cells = "";
@@ -791,7 +772,13 @@ function renderYearCalendar(y, monthly){
         `}
       </div>`;
   });
-  return `<div class="cal-wrap">${yearViewBarHTML(y, "calendar")}<div class="year-cal-grid">${cells}</div></div>`;
+  return `
+    <div class="cal-wrap">
+      <div class="cal-toolbar">
+        <div class="cal-title">📅 ${y} — Calendario Annuale (12 Mesi)</div>
+      </div>
+      <div class="year-cal-grid">${cells}</div>
+    </div>`;
 }
 
 /* ===== Calendario mensile (giorni) ===== */
@@ -802,6 +789,7 @@ function renderMonthCalendar(m, y){
   const startOffset = (firstDay.getDay() + 6) % 7;
   const todayStr = toISODate(new Date());
   const cap = m.capitale || 0;
+  const selDate = state.selectedDay[m.key] || null;
 
   const byDay = {};
   getTradesByMonthKey(m.key).forEach(t=>{ if(!byDay[t.date]) byDay[t.date]=[]; byDay[t.date].push(t); });
@@ -829,6 +817,7 @@ function renderMonthCalendar(m, y){
       else if(pnl < 0){ cls += " neg-bg"; if(maxAbsPnl>0 && Math.abs(pnl)/maxAbsPnl > .6) cls += " strong"; }
     }
     if(dateStr === todayStr) cls += " today";
+    if(dateStr === selDate) cls += " selected";
 
     cells += `
       <div class="${cls}" onclick="selectDay('${m.key}','${dateStr}')" title="Clicca per vedere/modificare i trade del giorno">
@@ -847,7 +836,6 @@ function renderMonthCalendar(m, y){
   while((cells.match(/cal-cell/g)||[]).length % 7 !== 0) cells += `<div class="cal-cell empty"></div>`;
 
   let dayTradesHtml = "";
-  const selDate = state.selectedDay[m.key];
   if(selDate){
     const dTr = getTradesByDate(selDate).sort((a,b)=> (a.open||"").localeCompare(b.open||""));
     dayTradesHtml = `
@@ -861,26 +849,21 @@ function renderMonthCalendar(m, y){
       </div>`;
   }
 
-  const currentView = state.monthView[m.key] || "calendar";
   return `
-    <div class="cal-wrap">
+    <div class="cal-wrap" id="month-block-${m.key}">
       <div class="cal-toolbar">
         <div class="cal-title">📅 ${m.month} ${y}</div>
-        <div class="view-toggle">
-          <button class="${currentView==='calendar'?'active':''}" onclick="event.stopPropagation();setMonthView('${m.key}','calendar')">📅 Calendario</button>
-          <button class="${currentView==='list'?'active':''}" onclick="event.stopPropagation();setMonthView('${m.key}','list')">📋 Lista</button>
-        </div>
       </div>
       <div class="cal-grid">${cells}</div>
       ${dayTradesHtml}
     </div>`;
 }
 
-/* ===== Tabella trade ===== */
+/* ===== Tabella trade (solo per pannello giorno) ===== */
 function renderTradesTable(trades, y, m, compact){
   if(trades.length === 0){
     return `<div style="text-align:center;color:var(--muted);padding:16px;font-size:13px">
-      Nessun trade in ${m.month} ${y}. Usa il selettore mese in alto e clicca <strong>Aggiungi Trade</strong>.
+      Nessun trade in questa data. Clicca <strong>➕ Aggiungi un altro trade</strong> per crearne uno.
     </div>`;
   }
   const monthly = calcAllMonthsForYear(y);
@@ -969,47 +952,15 @@ function renderTree(){
       </tr>`;
 
     if(isYearOpen){
-      const yView = state.yearView[y] || "calendar";
-      // Barra vista anno SEMPRE visibile in cima al blocco espanso
-      if(yView === "calendar"){
-        html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${renderYearCalendar(y, monthly)}</td></tr>`;
-      } else {
-        // Vista lista mesi: barra vista anno + righe mesi
-        html += `<tr><td colspan="18" style="padding:0;border-bottom:none"><div class="cal-wrap">${yearViewBarHTML(y, "list")}</div></td></tr>`;
-        monthly.forEach(m=>{
-          const isMonthOpen = !!state.expandedMonths[m.key];
-          const arrow = isMonthOpen ? "▼" : "▶";
-          const badgeMonth = m.numTrades > 0 ? `<span class="badge-count">${m.numTrades} trade</span>` : "";
-          html += `
-            <tr class="month-row ${isMonthOpen?'open':''}" onclick="toggleMonth('${m.key}')">
-              <td></td>
-              <td style="padding-left:20px"><span class="toggle">${arrow}</span>${m.month}${badgeMonth}</td>
-              <td class="num">${m.opDays}</td>
-              <td class="num" onclick="event.stopPropagation()">
-                <input type="number" step="0.01" value="${state.capitali[m.key]??""}" placeholder="0"
-                  onchange="updateCapital(${y}, '${m.month}', this.value)"
-                  style="width:95px;text-align:right;background:rgba(63,63,26,.85);border-color:#a16207">
-              </td>
-              <td class="num">${m.capitale?fmtEuro(m.capitaleFin):"—"}</td>
-              <td class="num ${clsSign(m.pnlNet)}">${fmtEuro(m.pnlNet)}</td>
-              <td class="num ${clsSign(m.cumulative)}">${fmtEuro(m.cumulative)}</td>
-              <td class="num ${clsSign(m.rendimento)}">${m.capitale?fmtPct(m.rendimento):"—"}</td>
-              <td class="num">${m.numTrades}</td>
-              <td class="num">${m.longCount}</td>
-              <td class="num">${m.shortCount}</td>
-              <td class="num">${fmtNum(m.tradePerGiorno,2)}</td>
-              <td class="num">${fmtDuration(m.avgDur)}</td>
-              <td class="num">${m.tps}</td>
-              <td class="num">${m.sls}</td>
-              <td class="num">${m.bes}</td>
-              <td class="num">${fmtPct(m.winRate)}</td>
-              <td class="num ${m.profitFactor>=1?'pos':'neg'}">${fmtNum(m.profitFactor,2)}</td>
-            </tr>`;
-          if(isMonthOpen){
-            html += `<tr><td colspan="18" style="padding:0;border-bottom:none"><div id="month-block-${m.key}">${renderMonthCalendar(m, y)}</div></td></tr>`;
-          }
-        });
-      }
+      // Calendario annuale (12 mesi)
+      html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${renderYearCalendar(y, monthly)}</td></tr>`;
+      // Mesi espansi singolarmente (calendario giorni)
+      monthly.forEach(m=>{
+        const isMonthOpen = !!state.expandedMonths[m.key];
+        if(isMonthOpen){
+          html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${renderMonthCalendar(m, y)}</td></tr>`;
+        }
+      });
     }
   });
   body.innerHTML = html;
@@ -1321,9 +1272,7 @@ function init(){
     if(firstLoad){
       state.expandedYears = {};
       state.expandedMonths = {};
-      state.monthView = state.monthView || {};
-      state.yearView = state.yearView || {};
-      state.selectedDay = state.selectedDay || {};
+      state.selectedDay = {};
       firstLoad = false;
       save();
     }
