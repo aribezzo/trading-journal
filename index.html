@@ -10,116 +10,196 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
   :root{
-    --bg:#0f172a;--panel:#1e293b;--panel2:#273449;--border:#334155;
-    --text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--green:#22c55e;
-    --red:#ef4444;--yellow:#facc15;--orange:#fb923c;--purple:#a78bfa;
+    --bg:#070c18;
+    --panel:rgba(17,25,45,.85);
+    --panel2:#1a2540;
+    --border:rgba(99,125,185,.22);
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --accent:#38bdf8;
+    --accent2:#818cf8;
+    --green:#34d399;
+    --red:#fb7185;
+    --yellow:#fbbf24;
+    --orange:#fb923c;
+    --purple:#c084fc;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-  header{background:linear-gradient(135deg,#1e3a8a,#0f172a);padding:14px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-  header h1{margin:0;font-size:18px;letter-spacing:.4px}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  button{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:7px 13px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s}
-  button:hover{background:#334155;border-color:var(--accent)}
-  button.primary{background:var(--accent);color:#0f172a;font-weight:600;border-color:var(--accent)}
-  button.primary:hover{background:#7dd3fc}
-  button.danger{background:#7f1d1d;border-color:#991b1b}
-  button.small{padding:4px 8px;font-size:12px}
-  button.icon{background:transparent;border:1px solid transparent;padding:4px 6px;font-size:15px;line-height:1}
-  button.icon:hover{background:var(--panel2);border-color:var(--border)}
-  select.year-select{width:auto;min-width:95px;font-size:13px;font-weight:600}
-  main{padding:16px 22px;max-width:1600px;margin:0 auto}
-  section{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-  section h2{margin:0 0 12px;font-size:14px;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
-  .kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
-  .kpi .label{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
-  .kpi .value{font-size:19px;font-weight:700}
+  html,body{font-size:16px}
+  body{
+    margin:0;font-family:'Inter','Segoe UI',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.15), transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, rgba(129,140,248,.15), transparent 55%),
+      var(--bg);
+    color:var(--text); min-height:100vh;
+  }
+  header{
+    background:linear-gradient(135deg, rgba(30,58,138,.85), rgba(15,23,42,.85));
+    backdrop-filter: blur(12px);
+    padding:18px 26px; border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:100;
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+  }
+  header h1{margin:0; font-size:24px; font-weight:800; letter-spacing:.4px;
+    background:linear-gradient(90deg,#38bdf8,#818cf8,#c084fc);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  button{
+    background:rgba(26,37,64,.9); color:var(--text);
+    border:1px solid var(--border); padding:9px 15px; border-radius:10px;
+    cursor:pointer; font-size:14px; font-weight:500; transition:.16s;
+  }
+  button:hover{background:#27364f; border-color:var(--accent); transform:translateY(-1px)}
+  button.primary{
+    background:linear-gradient(135deg,#38bdf8,#818cf8);
+    color:#08111f; font-weight:700; border:none;
+    box-shadow:0 6px 18px rgba(56,189,248,.35);
+  }
+  button.primary:hover{filter:brightness(1.08)}
+  button.danger{background:#7f1d1d; border-color:#991b1b}
+  button.small{padding:6px 12px; font-size:13px}
+  button.icon{background:transparent; border:1px solid transparent; padding:5px 7px; font-size:17px; line-height:1; border-radius:8px}
+  button.icon:hover{background:var(--panel2); border-color:var(--border)}
+  select.year-select{
+    width:auto; min-width:100px; font-size:15px; font-weight:700; padding:8px 12px;
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px; color:var(--text);
+  }
+  main{padding:24px 26px; max-width:1700px; margin:0 auto}
+  section{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px; padding:20px; margin-bottom:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+    backdrop-filter: blur(10px);
+  }
+  section h2{
+    margin:0 0 16px; font-size:17px; font-weight:800;
+    color:var(--accent); text-transform:uppercase; letter-spacing:1px;
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:14px; margin-bottom:22px}
+  .kpi{
+    background:linear-gradient(160deg, rgba(30,41,70,.95), rgba(17,25,45,.9));
+    border:1px solid var(--border); border-radius:14px; padding:16px 18px;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+  }
+  .kpi .label{color:var(--muted); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.7px; margin-bottom:7px}
+  .kpi .value{font-size:26px; font-weight:800; line-height:1.15}
   .kpi .value.pos{color:var(--green)} .kpi .value.neg{color:var(--red)} .kpi .value.neutral{color:var(--accent)}
-  .table-wrap{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;background:var(--panel2);position:sticky;top:0;letter-spacing:.4px}
-  tbody tr:hover{background:rgba(56,189,248,.06)}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-  input,select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-size:13px;width:100%;font-family:inherit}
-  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  .table-wrap{overflow-x:auto; border-radius:12px}
+  table{width:100%; border-collapse:collapse; font-size:15px}
+  th,td{padding:11px 12px; border-bottom:1px solid rgba(99,125,185,.16); text-align:left; white-space:nowrap}
+  th{
+    color:var(--muted); font-weight:700; font-size:12px; text-transform:uppercase;
+    background:rgba(26,37,64,.95); position:sticky; top:0; letter-spacing:.6px;
+  }
+  tbody tr:hover{background:rgba(56,189,248,.07)}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+  input,select{
+    background:var(--panel2); color:var(--text); border:1px solid var(--border);
+    border-radius:8px; padding:8px 10px; font-size:15px; width:100%; font-family:inherit;
+  }
+  input:focus,select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(56,189,248,.18)}
   .pos{color:var(--green)} .neg{color:var(--red)} .muted{color:var(--muted)}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:20px}
   @media(max-width:1000px){.grid2{grid-template-columns:1fr}}
-  .note{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5}
-  .toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--accent);padding:11px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:200}
-  .toast.show{opacity:1;transform:translateY(0)}
-  .chart-container{position:relative;height:340px;width:100%}
-  .chart-container.small{height:230px}
-  .chart-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
-  .btn-group{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-  .btn-group button{border:none;border-radius:0;background:var(--panel2);padding:6px 11px;font-size:12px}
-  .btn-group button.active{background:var(--accent);color:#0f172a;font-weight:600}
+  .note{color:var(--muted); font-size:14px; margin-top:10px; line-height:1.6}
+  .toast{
+    position:fixed; bottom:22px; right:22px; background:#1e293b;
+    border:1px solid var(--accent); padding:13px 18px; border-radius:10px;
+    box-shadow:0 12px 30px rgba(0,0,0,.55); opacity:0; transform:translateY(10px);
+    transition:.25s; pointer-events:none; z-index:200; font-size:15px;
+  }
+  .toast.show{opacity:1; transform:translateY(0)}
+  .chart-container{position:relative; height:360px; width:100%}
+  .chart-container.small{height:300px}
+  .chart-controls{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; align-items:center}
+  .btn-group{display:flex; border:1px solid var(--border); border-radius:10px; overflow:hidden}
+  .btn-group button{border:none; border-radius:0; background:var(--panel2); padding:8px 14px; font-size:14px}
+  .btn-group button.active{background:linear-gradient(135deg,#38bdf8,#818cf8); color:#08111f; font-weight:700}
   .btn-group button:not(:last-child){border-right:1px solid var(--border)}
-  #customRangeWrap input{min-width:130px}
-  .equity-stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
-  .equity-stats strong{color:var(--text);font-size:14px;margin-left:4px}
-  .news-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);font-size:13px;margin-bottom:4px}
-  .news-row.past{opacity:.45}
-  .news-row.upcoming{background:rgba(250,204,21,.08);border-color:#a16207}
-  .news-time{font-weight:700;color:var(--accent);min-width:56px;font-variant-numeric:tabular-nums}
-  .news-ccy{font-weight:700;color:var(--yellow);min-width:42px}
-  .news-title{flex:1;white-space:normal}
-  .news-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.4px}
-  .news-empty{color:var(--muted);padding:14px;text-align:center;font-size:13px}
-  .news-refresh{font-size:11px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
-  .year-row{cursor:pointer;font-weight:700;background:rgba(30,58,138,.35);font-size:14px}
-  .year-row:hover{background:rgba(30,58,138,.55)}
-  .year-row .toggle{display:inline-block;width:18px;text-align:center;color:var(--accent);font-weight:700}
-  .year-row .badge-count{display:inline-block;background:var(--panel2);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px;font-weight:500}
-  .month-row{cursor:pointer;font-weight:600;transition:.1s;background:rgba(56,189,248,.04)}
-  .month-row:hover{background:rgba(56,189,248,.12)}
-  .month-row .toggle{display:inline-block;width:18px;text-align:center;color:var(--accent);font-weight:700}
-  .month-row .badge-count{display:inline-block;background:var(--panel2);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px;font-weight:500}
-  .month-row.open{background:rgba(56,189,248,.10)}
-  .subtable-wrap{background:rgba(15,23,42,.65);border-radius:8px;margin:4px 0 8px;padding:4px 6px}
-  .subtable{width:100%;border-collapse:collapse;font-size:12.5px}
-  .subtable th{background:transparent;font-size:10px;color:var(--muted);border-bottom:1px solid var(--border);padding:6px 8px;position:static}
-  .subtable td{padding:6px 8px;border-bottom:1px solid rgba(51,65,85,.5)}
-  .subtable tr:last-child td{border-bottom:none}
-  .subtable tr:hover{background:rgba(56,189,248,.05)}
-  .editor-row td{background:rgba(56,189,248,.05);padding:10px 8px!important}
-  .editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
-  .editor-grid label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-  .editor-actions{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
-  .time-group{display:inline-flex;align-items:center;gap:2px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:3px 5px}
-  .time-group:focus-within{border-color:var(--accent)}
-  .time-group input{width:30px!important;text-align:center;border:none!important;background:transparent!important;padding:2px 0!important;font-variant-numeric:tabular-nums;font-size:12.5px;font-family:inherit;-moz-appearance:textfield}
-  .time-group input::-webkit-outer-spin-button,.time-group input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .time-group .sep{color:var(--muted);font-weight:700;font-size:12px}
-  .time-display{font-variant-numeric:tabular-nums;color:var(--text)}
+  #customRangeWrap input{min-width:140px}
+  .equity-stats{display:flex; gap:24px; flex-wrap:wrap; margin-top:14px; font-size:14px; color:var(--muted)}
+  .equity-stats strong{color:var(--text); font-size:16px; margin-left:4px}
 
-  /* ===== CALENDARIO MENSILE ===== */
-  .cal-wrap{margin:6px 0 10px;padding:8px;background:rgba(15,23,42,.55);border-radius:10px}
-  .cal-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}
-  .cal-title{font-weight:700;letter-spacing:.3px}
-  .view-toggle{display:flex;gap:6px}
-  .view-toggle button{font-size:12px;padding:5px 10px}
-  .view-toggle button.active{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-  .cal-dow{font-size:11px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.5px;padding:4px 0;font-weight:600}
-  .cal-cell{min-height:96px;border-radius:8px;border:1px solid rgba(51,65,85,.6);background:rgba(15,23,42,.55);padding:6px 7px;position:relative;display:flex;flex-direction:column;gap:2px;cursor:pointer;transition:.12s}
-  .cal-cell:hover{border-color:var(--accent)}
-  .cal-cell.empty{background:transparent;border-color:transparent;cursor:default;opacity:.25}
-  .cal-cell .cal-daynum{font-size:11px;color:var(--muted);text-align:right;line-height:1}
-  .cal-cell .cal-pnl{font-size:13px;font-weight:700;margin-top:2px;line-height:1.15}
-  .cal-cell .cal-line{font-size:11px;color:#cbd5e1;line-height:1.25}
-  .cal-cell .cal-pct{font-size:10px;color:var(--muted);line-height:1.1}
-  .cal-cell.pos-bg{background:rgba(22,101,52,.32);border-color:rgba(34,197,94,.45)}
-  .cal-cell.pos-bg.strong{background:rgba(22,101,52,.55);border-color:rgba(34,197,94,.7)}
-  .cal-cell.neg-bg{background:rgba(127,29,29,.32);border-color:rgba(239,68,68,.45)}
-  .cal-cell.neg-bg.strong{background:rgba(127,29,29,.55);border-color:rgba(239,68,68,.7)}
-  .cal-cell.today{outline:2px solid var(--accent);outline-offset:-2px}
-  .cal-cell .cal-actions{position:absolute;bottom:4px;right:4px;display:flex;gap:2px;opacity:.7}
-  .cal-cell .cal-actions button{padding:2px 5px;font-size:11px;background:rgba(15,23,42,.7);border:1px solid var(--border);border-radius:5px;color:var(--text)}
-  .cal-day-trades{margin:6px 0 2px;padding:8px;border:1px dashed rgba(56,189,248,.45);border-radius:8px;background:rgba(15,23,42,.7)}
-  .cal-day-trades h4{margin:0 0 6px;font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  /* News */
+  .news-row{display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:12px;
+    border:1px solid var(--border); background:rgba(26,37,64,.75); font-size:15px; margin-bottom:6px}
+  .news-row.past{opacity:.45}
+  .news-row.upcoming{background:rgba(251,191,36,.10); border-color:rgba(251,191,36,.45)}
+  .news-time{font-weight:800; color:var(--accent); min-width:60px; font-variant-numeric:tabular-nums}
+  .news-ccy{font-weight:800; color:var(--yellow); min-width:48px}
+  .news-title{flex:1; white-space:normal; font-weight:500}
+  .news-badge{background:var(--red); color:#fff; font-size:11px; font-weight:800; padding:3px 9px; border-radius:6px; letter-spacing:.5px}
+  .news-empty{color:var(--muted); padding:16px; text-align:center; font-size:15px}
+  .news-refresh{font-size:12px; color:var(--muted); font-weight:400; text-transform:none; letter-spacing:0}
+
+  /* Anno / Mese */
+  .year-row{cursor:pointer; font-weight:800; background:rgba(56,189,248,.08); font-size:17px}
+  .year-row:hover{background:rgba(56,189,248,.15)}
+  .year-row .toggle{display:inline-block; width:20px; text-align:center; color:var(--accent); font-weight:800}
+  .year-row .badge-count{display:inline-block; background:var(--panel2); border:1px solid var(--border);
+    color:var(--muted); font-size:12px; padding:2px 9px; border-radius:999px; margin-left:8px; font-weight:600}
+  .month-row{cursor:pointer; font-weight:700; transition:.12s; background:rgba(129,140,248,.05); font-size:15.5px}
+  .month-row:hover{background:rgba(129,140,248,.15)}
+  .month-row .toggle{display:inline-block; width:20px; text-align:center; color:var(--accent); font-weight:800}
+  .month-row .badge-count{display:inline-block; background:var(--panel2); border:1px solid var(--border);
+    color:var(--muted); font-size:12px; padding:2px 9px; border-radius:999px; margin-left:8px; font-weight:600}
+  .month-row.open{background:rgba(56,189,248,.14)}
+
+  .subtable-wrap{background:rgba(7,12,24,.65); border-radius:12px; margin:6px 0 10px; padding:8px}
+  .subtable{width:100%; border-collapse:collapse; font-size:14.5px}
+  .subtable th{background:transparent; font-size:11px; color:var(--muted); border-bottom:1px solid var(--border); padding:8px 10px; position:static}
+  .subtable td{padding:8px 10px; border-bottom:1px solid rgba(99,125,185,.18)}
+  .subtable tr:last-child td{border-bottom:none}
+  .subtable tr:hover{background:rgba(56,189,248,.06)}
+
+  .editor-row td{background:rgba(56,189,248,.08); padding:14px 10px!important}
+  .editor-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; align-items:end}
+  .editor-grid label{display:flex; flex-direction:column; gap:5px; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; font-weight:700}
+  .editor-actions{display:flex; gap:10px; margin-top:14px; justify-content:flex-end}
+
+  .time-group{display:inline-flex; align-items:center; gap:2px; background:var(--panel2);
+    border:1px solid var(--border); border-radius:8px; padding:4px 6px}
+  .time-group:focus-within{border-color:var(--accent); box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+  .time-group input{width:34px!important; text-align:center; border:none!important; background:transparent!important;
+    padding:2px 0!important; font-variant-numeric:tabular-nums; font-size:14px; font-family:inherit; -moz-appearance:textfield}
+  .time-group input::-webkit-outer-spin-button,.time-group input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .time-group .sep{color:var(--muted); font-weight:800; font-size:13px}
+  .time-display{font-variant-numeric:tabular-nums; color:var(--text)}
+
+  /* Calendario mensile */
+  .cal-wrap{margin:8px 0 12px; padding:12px; background:rgba(7,12,24,.65); border-radius:14px; border:1px solid var(--border)}
+  .cal-toolbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:10px}
+  .cal-title{font-weight:800; font-size:17px; letter-spacing:.4px; color:var(--text)}
+  .view-toggle{display:flex; gap:8px}
+  .view-toggle button{font-size:13.5px; padding:7px 14px; border-radius:9px; font-weight:600}
+  .view-toggle button.active{background:linear-gradient(135deg,#38bdf8,#818cf8); color:#08111f; font-weight:800; border:none}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+  .cal-dow{font-size:12px; color:var(--muted); text-align:center; text-transform:uppercase; letter-spacing:.7px; padding:6px 0; font-weight:800}
+  .cal-cell{min-height:112px; border-radius:12px; border:1px solid rgba(99,125,185,.22);
+    background:rgba(17,25,45,.7); padding:8px 9px; position:relative; display:flex; flex-direction:column;
+    gap:3px; cursor:pointer; transition:.14s}
+  .cal-cell:hover{border-color:var(--accent); transform:translateY(-1px)}
+  .cal-cell.empty{background:transparent; border-color:transparent; cursor:default; opacity:.2}
+  .cal-cell .cal-daynum{font-size:13px; color:var(--muted); text-align:right; font-weight:700; line-height:1}
+  .cal-cell .cal-pnl{font-size:16px; font-weight:800; margin-top:3px; line-height:1.15}
+  .cal-cell .cal-line{font-size:12.5px; color:#cbd5e1; line-height:1.3}
+  .cal-cell .cal-pct{font-size:11.5px; color:var(--muted); line-height:1.2; font-weight:600}
+  .cal-cell.pos-bg{background:linear-gradient(160deg, rgba(16,185,129,.28), rgba(6,78,59,.35)); border-color:rgba(52,211,153,.5)}
+  .cal-cell.pos-bg.strong{background:linear-gradient(160deg, rgba(16,185,129,.5), rgba(6,78,59,.55)); border-color:rgba(52,211,153,.85)}
+  .cal-cell.neg-bg{background:linear-gradient(160deg, rgba(244,63,94,.28), rgba(127,29,29,.35)); border-color:rgba(251,113,133,.5)}
+  .cal-cell.neg-bg.strong{background:linear-gradient(160deg, rgba(244,63,94,.5), rgba(127,29,29,.55)); border-color:rgba(251,113,133,.85)}
+  .cal-cell.today{outline:2px solid var(--accent); outline-offset:-2px}
+  .cal-cell .cal-actions{position:absolute; bottom:6px; right:6px; display:flex; gap:3px; opacity:.8}
+  .cal-cell .cal-actions button{padding:3px 6px; font-size:13px; background:rgba(7,12,24,.8);
+    border:1px solid var(--border); border-radius:6px; color:var(--text)}
+  .cal-day-trades{margin:12px 0 4px; padding:14px; border:1px dashed rgba(56,189,248,.55);
+    border-radius:12px; background:rgba(7,12,24,.75)}
+  .cal-day-trades h4{margin:0 0 10px; font-size:14px; color:var(--accent); font-weight:800;
+    text-transform:uppercase; letter-spacing:.7px}
 </style>
 </head>
 <body>
@@ -144,11 +224,11 @@
   </section>
   <div class="kpis" id="kpis"></div>
   <section>
-    <h2>📋 Diario Trade <span id="activeYearTitle" style="color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0"></span>
-      <span style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)">
+    <h2>📋 Diario Trade <span id="activeYearTitle" style="color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0;font-size:14px"></span>
+      <span style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)">
           Aggiungi in:
-          <select id="addMonthSelect" style="width:auto;min-width:130px;font-size:12px">
+          <select id="addMonthSelect" style="width:auto;min-width:145px;font-size:13.5px">
             <option value="">Mese corrente</option>
           </select>
         </label>
@@ -159,7 +239,7 @@
     <div class="table-wrap">
       <table>
         <thead><tr>
-          <th style="width:28px"></th>
+          <th style="width:30px"></th>
           <th>Periodo / Mese</th>
           <th class="num">Giorni Op.</th>
           <th class="num">Capitale Iniz.</th>
@@ -181,7 +261,7 @@
         <tbody id="treeBody"></tbody>
       </table>
     </div>
-    <div class="note">💡 Clicca su un anno per espandere i mesi; clicca su un mese per aprire il <strong>calendario mensile</strong>. Clicca su un giorno per aprire/modificare i suoi trade, oppure passa a <strong>📋 Lista</strong> per la vista cronologica.</div>
+    <div class="note">💡 Clicca su un anno per espandere i mesi; clicca su un mese per aprire il <strong>calendario mensile</strong>. In alto a destra del mese puoi sempre passare tra <strong>📅 Calendario</strong> e <strong>📋 Lista</strong>.</div>
   </section>
   <section>
     <h2>📈 Equity Line — Curva dei Profitti</h2>
@@ -194,13 +274,13 @@
         <button data-range="year" class="active" onclick="setEquityRange('year')">Anno</button>
         <button data-range="custom" onclick="setEquityRange('custom')">Personalizzato</button>
       </div>
-      <div id="customRangeWrap" style="display:none;gap:8px;align-items:center;flex-wrap:wrap">
-        <label class="muted" style="font-size:12px">Da</label>
+      <div id="customRangeWrap" style="display:none;gap:10px;align-items:center;flex-wrap:wrap">
+        <label class="muted" style="font-size:13px">Da</label>
         <input type="date" id="equityFrom" onchange="renderEquityChart()">
-        <label class="muted" style="font-size:12px">A</label>
+        <label class="muted" style="font-size:13px">A</label>
         <input type="date" id="equityTo" onchange="renderEquityChart()">
       </div>
-      <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer">
+      <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted);cursor:pointer">
         <input type="checkbox" id="equityShowCapital" checked onchange="renderEquityChart()" style="width:auto"> Mostra capitale base
       </label>
     </div>
@@ -553,9 +633,7 @@ function getTradesByMonthKey(key){
   const [y, m] = key.split("-");
   return state.trades.filter(t=>t.date && getYear(t.date)===y && monthName(t.date)===m);
 }
-function getTradesByDate(dateStr){
-  return state.trades.filter(t=>t.date===dateStr);
-}
+function getTradesByDate(dateStr){ return state.trades.filter(t=>t.date===dateStr); }
 function calcMonthStats(key){
   const [year, month] = key.split("-");
   const tr = getTradesByMonthKey(key);
@@ -637,19 +715,13 @@ function renderMonthCalendar(m, y){
   const [yearNum, monthIdx] = (()=>{ const idx = MONTHS.indexOf(m.month); return [y, idx]; })();
   const firstDay = new Date(yearNum, monthIdx, 1);
   const daysInMonth = new Date(yearNum, monthIdx+1, 0).getDate();
-  // lunedì = 0 ... domenica = 6
   const startOffset = (firstDay.getDay() + 6) % 7;
   const todayStr = toISODate(new Date());
   const cap = m.capitale || 0;
 
-  // raggruppa trade per giorno
   const byDay = {};
-  getTradesByMonthKey(m.key).forEach(t=>{
-    if(!byDay[t.date]) byDay[t.date] = [];
-    byDay[t.date].push(t);
-  });
+  getTradesByMonthKey(m.key).forEach(t=>{ if(!byDay[t.date]) byDay[t.date]=[]; byDay[t.date].push(t); });
 
-  // trova il max P&L giornaliero per intensità sfondo
   let maxAbsPnl = 0;
   Object.values(byDay).forEach(list=>{
     const p = list.reduce((s,t)=>s+getTradePnl(t),0);
@@ -669,11 +741,10 @@ function renderMonthCalendar(m, y){
 
     let cls = "cal-cell";
     if(dayTrades.length > 0){
-      if(pnl > 0){ cls += " pos-bg"; if(maxAbsPnl > 0 && pnl/maxAbsPnl > 0.6) cls += " strong"; }
-      else if(pnl < 0){ cls += " neg-bg"; if(maxAbsPnl > 0 && Math.abs(pnl)/maxAbsPnl > 0.6) cls += " strong"; }
+      if(pnl > 0){ cls += " pos-bg"; if(maxAbsPnl>0 && pnl/maxAbsPnl > .6) cls += " strong"; }
+      else if(pnl < 0){ cls += " neg-bg"; if(maxAbsPnl>0 && Math.abs(pnl)/maxAbsPnl > .6) cls += " strong"; }
     }
     if(dateStr === todayStr) cls += " today";
-    const isSelected = state.selectedDay[m.key] === dateStr;
 
     cells += `
       <div class="${cls}" onclick="selectDay('${m.key}','${dateStr}')" title="Clicca per vedere/modificare i trade del giorno">
@@ -689,51 +760,45 @@ function renderMonthCalendar(m, y){
         </div>
       </div>`;
   }
-  // riempi fino a fine settimana (multipli di 7)
-  while((cells.match(/cal-cell/g)||[]).length % 7 !== 0){
-    cells += `<div class="cal-cell empty"></div>`;
-  }
+  while((cells.match(/cal-cell/g)||[]).length % 7 !== 0) cells += `<div class="cal-cell empty"></div>`;
 
-  // se un giorno è selezionato, mostra i suoi trade
   let dayTradesHtml = "";
   const selDate = state.selectedDay[m.key];
   if(selDate){
     const dTr = getTradesByDate(selDate).sort((a,b)=> (a.open||"").localeCompare(b.open||""));
     dayTradesHtml = `
       <div class="cal-day-trades" id="day-${selDate}">
-        <h4>Trade del ${selDate} (${dayName(selDate)}) — ${dTr.length} ${dTr.length===1?'trade':'trade'}</h4>
+        <h4>Trade del ${selDate} (${dayName(selDate)}) — ${dTr.length} trade</h4>
         ${renderTradesTable(dTr, y, m, true)}
-        <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
-          <button class="small" onclick="quickAddInDay('${selDate}')">➕ Aggiungi un altro trade in questo giorno</button>
+        <div style="margin-top:10px;display:flex;gap:10px;justify-content:flex-end">
+          <button class="small" onclick="quickAddInDay('${selDate}')">➕ Aggiungi un altro trade</button>
           <button class="small" onclick="selectDay('${m.key}','${selDate}')">Chiudi</button>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
+  const currentView = state.monthView[m.key] || "calendar";
   return `
     <div class="cal-wrap">
       <div class="cal-toolbar">
         <div class="cal-title">📅 ${m.month} ${y}</div>
         <div class="view-toggle">
-          <button class="${(state.monthView[m.key]||'calendar')==='calendar'?'active':''}" onclick="event.stopPropagation();setMonthView('${m.key}','calendar')">📅 Calendario</button>
-          <button class="${state.monthView[m.key]==='list'?'active':''}" onclick="event.stopPropagation();setMonthView('${m.key}','list')">📋 Lista</button>
+          <button class="${currentView==='calendar'?'active':''}" onclick="event.stopPropagation();setMonthView('${m.key}','calendar')">📅 Calendario</button>
+          <button class="${currentView==='list'?'active':''}" onclick="event.stopPropagation();setMonthView('${m.key}','list')">📋 Lista</button>
         </div>
       </div>
       <div class="cal-grid">${cells}</div>
       ${dayTradesHtml}
-    </div>
-  `;
+    </div>`;
 }
 
-/* ===== Tabella trade (usata sia in vista lista sia nel pannello giorno) ===== */
+/* ===== Tabella trade ===== */
 function renderTradesTable(trades, y, m, compact){
   if(trades.length === 0){
-    return `<div style="text-align:center;color:var(--muted);padding:14px;font-size:12px">
+    return `<div style="text-align:center;color:var(--muted);padding:18px;font-size:14px">
       Nessun trade in ${m.month} ${y}. Usa il selettore mese in alto e clicca <strong>Aggiungi Trade</strong>.
     </div>`;
   }
-  // Calcolo cumulato progressivo su tutti i trade del mese
   const monthly = calcAllMonthsForYear(y);
   const idxM = monthly.findIndex(x=>x.key===m.key);
   let runCum = idxM > 0 ? monthly[idxM-1].cumulative : 0;
@@ -745,7 +810,6 @@ function renderTradesTable(trades, y, m, compact){
       <th class="num">P&L (€)</th><th class="num">Cumulato</th><th>Note / Setup</th><th></th>
     </tr></thead><tbody>`;
 
-  // per il cumulato corretto nella tabella filtrata per giorno, partiamo dal cumulato del mese all'inizio del giorno
   if(compact && trades.length > 0){
     const firstDate = trades[0].date;
     const allMonth = getTradesByMonthKey(m.key).sort((a,b)=>{
@@ -753,19 +817,15 @@ function renderTradesTable(trades, y, m, compact){
       return (a.open||"").localeCompare(b.open||"");
     });
     runCum = idxM > 0 ? monthly[idxM-1].cumulative : 0;
-    for(const t of allMonth){
-      if(t.date < firstDate) runCum += getTradePnl(t);
-      else break;
-    }
+    for(const t of allMonth){ if(t.date < firstDate) runCum += getTradePnl(t); else break; }
   }
 
   trades.forEach(t=>{
     runCum += getTradePnl(t);
     const dur = calcDurationSec(t.open, t.close);
     const isEditing = state.editingId === t.id;
-    if(isEditing){
-      html += renderEditorRow(t);
-    } else {
+    if(isEditing){ html += renderEditorRow(t); }
+    else {
       html += `
         <tr data-id="${t.id}">
           <td>${t.date||"—"}</td>
@@ -777,7 +837,7 @@ function renderTradesTable(trades, y, m, compact){
           <td>${t.outcome?`<span class="${t.outcome==='TP'?'pos':t.outcome==='SL'?'neg':'muted'}">${t.outcome}</span>`:'<span class="muted">—</span>'}</td>
           <td class="num ${clsSign(getTradePnl(t))}">${fmtEuro(getTradePnl(t))}</td>
           <td class="num ${clsSign(runCum)}">${fmtEuro(runCum)}</td>
-          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${t.note||'<span class="muted">—</span>'}</td>
+          <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${t.note||'<span class="muted">—</span>'}</td>
           <td>
             <div class="row-actions">
               <button class="icon" onclick="startEdit('${t.id}')" title="Modifica">✏️</button>
@@ -803,9 +863,9 @@ function renderTree(){
     const yArrow = isYearOpen ? "▼" : "▶";
     const badgeYear = yTot.totalTrades > 0 ? `<span class="badge-count">${yTot.totalTrades} trade</span>` : "";
     html += `
-      <tr class="year-row ${isActive?'active-year':''}" onclick="toggleYear(${y})" style="${isActive?'border-left:3px solid var(--accent)':''}">
+      <tr class="year-row ${isActive?'active-year':''}" onclick="toggleYear(${y})" style="${isActive?'border-left:4px solid var(--accent)':''}">
         <td><span class="toggle">${yArrow}</span></td>
-        <td>${y} ${isActive?'<span class="muted" style="font-size:11px;font-weight:400">(attivo)</span>':''}${badgeYear}</td>
+        <td>${y} ${isActive?'<span class="muted" style="font-size:12px;font-weight:500">(attivo)</span>':''}${badgeYear}</td>
         <td class="num">${yTot.totalOpDays}</td>
         <td class="num">${yTot.capIniz?fmtEuro(yTot.capIniz):"—"}</td>
         <td class="num">${yTot.capIniz?fmtEuro(yTot.capFinale):"—"}</td>
@@ -831,12 +891,12 @@ function renderTree(){
         html += `
           <tr class="month-row ${isMonthOpen?'open':''}" onclick="toggleMonth('${m.key}')">
             <td></td>
-            <td style="padding-left:22px"><span class="toggle">${arrow}</span>${m.month}${badgeMonth}</td>
+            <td style="padding-left:24px"><span class="toggle">${arrow}</span>${m.month}${badgeMonth}</td>
             <td class="num">${m.opDays}</td>
             <td class="num" onclick="event.stopPropagation()">
               <input type="number" step="0.01" value="${state.capitali[m.key]??""}" placeholder="0"
                 onchange="updateCapital(${y}, '${m.month}', this.value)"
-                style="width:100px;text-align:right;background:#3f3f1a;border-color:#a16207">
+                style="width:110px;text-align:right;background:rgba(63,63,26,.85);border-color:#a16207">
             </td>
             <td class="num">${m.capitale?fmtEuro(m.capitaleFin):"—"}</td>
             <td class="num ${clsSign(m.pnlNet)}">${fmtEuro(m.pnlNet)}</td>
@@ -859,11 +919,22 @@ function renderTree(){
           if(view === "calendar"){
             subHtml = renderMonthCalendar(m, y);
           } else {
+            // Vista Lista: barra superiore con toggle sempre visibile
             const trades = getTradesByMonthKey(m.key).sort((a,b)=>{
               if((a.date||"")!==(b.date||"")) return (a.date||"").localeCompare(b.date||"");
               return (a.open||"").localeCompare(b.open||"");
             });
-            subHtml = renderTradesTable(trades, y, m, false);
+            subHtml = `
+              <div class="cal-wrap">
+                <div class="cal-toolbar">
+                  <div class="cal-title">📋 ${m.month} ${y} — Lista Trade</div>
+                  <div class="view-toggle">
+                    <button class="" onclick="event.stopPropagation();setMonthView('${m.key}','calendar')">📅 Calendario</button>
+                    <button class="active" onclick="event.stopPropagation();setMonthView('${m.key}','list')">📋 Lista</button>
+                  </div>
+                </div>
+                ${renderTradesTable(trades, y, m, false)}
+              </div>`;
           }
           html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${subHtml}</td></tr>`;
         }
@@ -895,7 +966,7 @@ function renderEditorRow(t){
           ${timeGroupInner(t.close, `saveTimeClose|${t.id}`)}
         </label>
         <label>Durata calcolata
-          <span class="durata-calc" style="padding:7px 0;font-weight:600;color:${dur!==null?'var(--accent)':'var(--muted)'}">${dur!==null?fmtDuration(dur):"—"}</span>
+          <span class="durata-calc" style="padding:8px 0;font-weight:800;font-size:15px;color:${dur!==null?'var(--accent)':'var(--muted)'}">${dur!==null?fmtDuration(dur):"—"}</span>
         </label>
         <label>Esito
           <select onchange="updateTrade('${t.id}','outcome',this.value)">
@@ -1001,9 +1072,9 @@ function renderMonthlyChart(){
   const monthly = calcAllMonthsForYear(state.activeYear);
   const labels = monthly.map(m=>m.month.slice(0,3));
   const data = monthly.map(m=>m.pnlNet);
-  const colors = data.map(v=>v>=0?"rgba(34,197,94,.7)":"rgba(239,68,68,.7)");
+  const colors = data.map(v=>v>=0?"rgba(52,211,153,.75)":"rgba(251,113,133,.75)");
   charts.monthly = new Chart(document.getElementById("monthlyChart").getContext("2d"),{
-    type:"bar", data:{labels, datasets:[{label:"P&L €", data, backgroundColor:colors, borderRadius:4}]},
+    type:"bar", data:{labels, datasets:[{label:"P&L €", data, backgroundColor:colors, borderRadius:6}]},
     options:{responsive:true, maintainAspectRatio:false,
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmtEuro(c.parsed.y)}}},
       scales:{x:{ticks:{color:"#94a3b8"}, grid:{display:false}},
@@ -1015,9 +1086,9 @@ function renderPctMonthChart(){
   const monthly = calcAllMonthsForYear(state.activeYear);
   const labels = monthly.map(m=>m.month.slice(0,3));
   const data = monthly.map(m=>m.capitale ? (m.pnlNet/m.capitale*100) : null);
-  const colors = data.map(v=> v===null ? "rgba(148,163,184,.3)" : (v>=0 ? "rgba(56,189,248,.7)" : "rgba(239,68,68,.7)"));
+  const colors = data.map(v=> v===null ? "rgba(148,163,184,.3)" : (v>=0 ? "rgba(56,189,248,.75)" : "rgba(251,113,133,.75)"));
   charts.pctMonth = new Chart(document.getElementById("pctMonthChart").getContext("2d"),{
-    type:"bar", data:{labels, datasets:[{label:"Rendimento %", data, backgroundColor:colors, borderRadius:4}]},
+    type:"bar", data:{labels, datasets:[{label:"Rendimento %", data, backgroundColor:colors, borderRadius:6}]},
     options:{responsive:true, maintainAspectRatio:false,
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=> c.parsed.y===null ? "Capitale non inserito" : fmtPct(c.parsed.y/100)}}},
       scales:{x:{ticks:{color:"#94a3b8"}, grid:{display:false}},
@@ -1030,7 +1101,7 @@ function renderWinrateChart(){
   const labels = monthly.map(m=>m.month.slice(0,3));
   const data = monthly.map(m=>m.winRate*100);
   charts.winrate = new Chart(document.getElementById("winrateChart").getContext("2d"),{
-    type:"line", data:{labels, datasets:[{label:"Win Rate %", data, borderColor:"#a78bfa", backgroundColor:"rgba(167,139,250,.2)", fill:true, tension:.25, pointRadius:3}]},
+    type:"line", data:{labels, datasets:[{label:"Win Rate %", data, borderColor:"#c084fc", backgroundColor:"rgba(192,132,252,.2)", fill:true, tension:.25, pointRadius:4, pointBackgroundColor:"#c084fc"}]},
     options:{responsive:true, maintainAspectRatio:false,
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmtPct(c.parsed.y/100)}}},
       scales:{x:{ticks:{color:"#94a3b8"}, grid:{display:false}},
@@ -1041,16 +1112,48 @@ function renderOutcomeChart(){
   destroyChart("outcome");
   const y = calcYearTotal(calcAllMonthsForYear(state.activeYear));
   charts.outcome = new Chart(document.getElementById("outcomeChart").getContext("2d"),{
-    type:"doughnut", data:{labels:["TP","SL","BE"], datasets:[{data:[y.totalTP,y.totalSL,y.totalBE], backgroundColor:["#22c55e","#ef4444","#94a3b8"], borderColor:"#1e293b", borderWidth:2}]},
-    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:"#e2e8f0"}}}}
+    type:"doughnut",
+    data:{
+      labels:[`TP ${y.totalTP}`, `SL ${y.totalSL}`, `BE ${y.totalBE}`],
+      datasets:[{
+        data:[y.totalTP, y.totalSL, y.totalBE],
+        backgroundColor:["#34d399","#fb7185","#94a3b8"],
+        borderColor:"#111927", borderWidth:3, hoverOffset:8
+      }]
+    },
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:"bottom", labels:{color:"#e2e8f0", font:{size:14, weight:"600"}, padding:16, boxWidth:16, boxHeight:16}},
+        tooltip:{callbacks:{label:c=>{
+          const total = y.totalTP+y.totalSL+y.totalBE;
+          const pct = total>0 ? (c.parsed/total*100).toFixed(1)+"%" : "—";
+          return `${c.label}: ${c.parsed} (${pct})`;
+        }}}
+      }}
   });
 }
 function renderDirectionChart(){
   destroyChart("direction");
   const y = calcYearTotal(calcAllMonthsForYear(state.activeYear));
   charts.direction = new Chart(document.getElementById("directionChart").getContext("2d"),{
-    type:"doughnut", data:{labels:["Long","Short"], datasets:[{data:[y.totalLong,y.totalShort], backgroundColor:["#38bdf8","#fb923c"], borderColor:"#1e293b", borderWidth:2}]},
-    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:"#e2e8f0"}}}}
+    type:"doughnut",
+    data:{
+      labels:[`Long ${y.totalLong}`, `Short ${y.totalShort}`],
+      datasets:[{
+        data:[y.totalLong, y.totalShort],
+        backgroundColor:["#38bdf8","#fb923c"],
+        borderColor:"#111927", borderWidth:3, hoverOffset:8
+      }]
+    },
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:"bottom", labels:{color:"#e2e8f0", font:{size:14, weight:"600"}, padding:16, boxWidth:16, boxHeight:16}},
+        tooltip:{callbacks:{label:c=>{
+          const total = y.totalLong+y.totalShort;
+          const pct = total>0 ? (c.parsed/total*100).toFixed(1)+"%" : "—";
+          return `${c.label}: ${c.parsed} (${pct})`;
+        }}}
+      }}
   });
 }
 function renderDurationChart(){
@@ -1059,7 +1162,7 @@ function renderDurationChart(){
   const labels = monthly.map(m=>m.month.slice(0,3));
   const data = monthly.map(m=>m.avgDur/60);
   charts.duration = new Chart(document.getElementById("durationChart").getContext("2d"),{
-    type:"bar", data:{labels, datasets:[{label:"Durata media (min)", data, backgroundColor:"rgba(251,146,60,.7)", borderRadius:4}]},
+    type:"bar", data:{labels, datasets:[{label:"Durata media (min)", data, backgroundColor:"rgba(251,146,60,.75)", borderRadius:6}]},
     options:{responsive:true, maintainAspectRatio:false,
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmtNum(c.parsed.y,1)+" min"}}},
       scales:{x:{ticks:{color:"#94a3b8"}, grid:{display:false}},
@@ -1147,7 +1250,6 @@ function init(){
     if(firstLoad){
       state.expandedYears = {};
       state.expandedMonths = {};
-      // default: calendario per i mesi
       state.monthView = state.monthView || {};
       state.selectedDay = state.selectedDay || {};
       firstLoad = false;
