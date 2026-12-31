@@ -26,7 +26,7 @@
   *{box-sizing:border-box}
   html,body{font-size:14px}
   body{
-    margin:0;font-family:'Inter','Segoe UI',system-ui,sans-serif;
+    margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
     background:
       radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.12), transparent 60%),
       radial-gradient(1000px 500px at 100% 0%, rgba(129,140,248,.12), transparent 55%),
@@ -41,7 +41,7 @@
     display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
   }
   header h1{
-    margin:0; font-size:19px; font-weight:800; letter-spacing:.4px;
+    margin:0; font-size:19px; font-weight:700; letter-spacing:.3px;
     background:linear-gradient(90deg,#38bdf8,#818cf8,#c084fc);
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
@@ -50,6 +50,7 @@
     background:rgba(26,37,64,.9); color:var(--text);
     border:1px solid var(--border); padding:7px 13px; border-radius:8px;
     cursor:pointer; font-size:13px; font-weight:500; transition:.16s;
+    font-family:inherit;
   }
   button:hover{background:#27364f; border-color:var(--accent)}
   button.primary{
@@ -61,7 +62,7 @@
   button.icon{background:transparent; border:1px solid transparent; padding:4px 6px; font-size:15px; line-height:1; border-radius:6px}
   button.icon:hover{background:var(--panel2); border-color:var(--border)}
   select.year-select{
-    width:auto; min-width:92px; font-size:13px; font-weight:700; padding:7px 10px;
+    width:auto; min-width:92px; font-size:13px; font-weight:600; padding:7px 10px;
     background:var(--panel2); border:1px solid var(--border); border-radius:8px; color:var(--text);
   }
   main{padding:18px 22px; max-width:1600px; margin:0 auto}
@@ -72,17 +73,18 @@
     box-shadow:0 8px 24px rgba(0,0,0,.3);
   }
   section h2{
-    margin:0 0 12px; font-size:14px; font-weight:800;
+    margin:0 0 12px; font-size:14px; font-weight:700;
     color:var(--accent); text-transform:uppercase; letter-spacing:.8px;
     display:flex; align-items:center; gap:8px; flex-wrap:wrap;
   }
-  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:10px; margin-bottom:16px}
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:16px}
   .kpi{
     background:linear-gradient(160deg, rgba(30,41,70,.95), rgba(17,25,45,.9));
-    border:1px solid var(--border); border-radius:12px; padding:12px 14px;
+    border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
   }
-  .kpi .label{color:var(--muted); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; margin-bottom:5px}
-  .kpi .value{font-size:20px; font-weight:800; line-height:1.2}
+  .kpi .label{color:var(--muted); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; line-height:1.3}
+  .kpi .value{font-size:24px; font-weight:700; line-height:1.2; letter-spacing:.2px}
   .kpi .value.pos{color:var(--green)} .kpi .value.neg{color:var(--red)} .kpi .value.neutral{color:var(--accent)}
   .table-wrap{overflow-x:auto; border-radius:10px}
   table{width:100%; border-collapse:collapse; font-size:13px}
@@ -125,22 +127,22 @@
     border:1px solid var(--border); background:rgba(26,37,64,.75); font-size:13px; margin-bottom:5px}
   .news-row.past{opacity:.45}
   .news-row.upcoming{background:rgba(251,191,36,.10); border-color:rgba(251,191,36,.45)}
-  .news-time{font-weight:800; color:var(--accent); min-width:52px; font-variant-numeric:tabular-nums}
-  .news-ccy{font-weight:800; color:var(--yellow); min-width:42px}
+  .news-time{font-weight:700; color:var(--accent); min-width:52px; font-variant-numeric:tabular-nums}
+  .news-ccy{font-weight:700; color:var(--yellow); min-width:42px}
   .news-title{flex:1; white-space:normal}
-  .news-badge{background:var(--red); color:#fff; font-size:10px; font-weight:800; padding:2px 7px; border-radius:5px}
+  .news-badge{background:var(--red); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:5px}
   .news-empty{color:var(--muted); padding:12px; text-align:center; font-size:13px}
   .news-refresh{font-size:11px; color:var(--muted); font-weight:400; text-transform:none; letter-spacing:0}
 
   /* Anno / Mese */
-  .year-row{cursor:pointer; font-weight:800; background:rgba(56,189,248,.08); font-size:15px}
+  .year-row{cursor:pointer; font-weight:700; background:rgba(56,189,248,.08); font-size:15px}
   .year-row:hover{background:rgba(56,189,248,.15)}
-  .year-row .toggle{display:inline-block; width:18px; text-align:center; color:var(--accent); font-weight:800}
+  .year-row .toggle{display:inline-block; width:18px; text-align:center; color:var(--accent); font-weight:700}
   .year-row .badge-count{display:inline-block; background:var(--panel2); border:1px solid var(--border);
     color:var(--muted); font-size:11px; padding:1px 8px; border-radius:999px; margin-left:6px; font-weight:600}
-  .month-row{cursor:pointer; font-weight:700; transition:.12s; background:rgba(129,140,248,.05); font-size:13.5px}
+  .month-row{cursor:pointer; font-weight:600; transition:.12s; background:rgba(129,140,248,.05); font-size:13.5px}
   .month-row:hover{background:rgba(129,140,248,.14)}
-  .month-row .toggle{display:inline-block; width:18px; text-align:center; color:var(--accent); font-weight:800}
+  .month-row .toggle{display:inline-block; width:18px; text-align:center; color:var(--accent); font-weight:700}
   .month-row .badge-count{display:inline-block; background:var(--panel2); border:1px solid var(--border);
     color:var(--muted); font-size:11px; padding:1px 8px; border-radius:999px; margin-left:6px; font-weight:600}
   .month-row.open{background:rgba(56,189,248,.12)}
@@ -164,25 +166,25 @@
   .time-group input{width:28px!important; text-align:center; border:none!important; background:transparent!important;
     padding:2px 0!important; font-variant-numeric:tabular-nums; font-size:13px; font-family:inherit; -moz-appearance:textfield}
   .time-group input::-webkit-outer-spin-button,.time-group input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
-  .time-group .sep{color:var(--muted); font-weight:800; font-size:12px}
+  .time-group .sep{color:var(--muted); font-weight:700; font-size:12px}
   .time-display{font-variant-numeric:tabular-nums; color:var(--text)}
 
-  /* Calendario */
+  /* Calendario mensile */
   .cal-wrap{margin:8px 0 10px; padding:12px; background:rgba(7,12,24,.65); border-radius:12px; border:1px solid var(--border)}
   .cal-toolbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:10px}
-  .cal-title{font-weight:800; font-size:15px; letter-spacing:.3px}
+  .cal-title{font-weight:700; font-size:15px; letter-spacing:.3px}
   .view-toggle{display:flex; gap:6px; flex-wrap:wrap}
   .view-toggle button{font-size:12px; padding:6px 12px; border-radius:7px; font-weight:600}
-  .view-toggle button.active{background:linear-gradient(135deg,#38bdf8,#818cf8); color:#08111f; font-weight:800; border:none}
+  .view-toggle button.active{background:linear-gradient(135deg,#38bdf8,#818cf8); color:#08111f; font-weight:700; border:none}
   .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}
-  .cal-dow{font-size:11px; color:var(--muted); text-align:center; text-transform:uppercase; letter-spacing:.6px; padding:4px 0; font-weight:800}
-  .cal-cell{min-height:94px; border-radius:10px; border:1px solid rgba(99,125,185,.22);
-    background:rgba(17,25,45,.7); padding:6px 7px; position:relative; display:flex; flex-direction:column;
-    gap:2px; cursor:pointer; transition:.14s}
+  .cal-dow{font-size:11px; color:var(--muted); text-align:center; text-transform:uppercase; letter-spacing:.6px; padding:4px 0; font-weight:700}
+  .cal-cell{min-height:96px; border-radius:10px; border:1px solid rgba(99,125,185,.22);
+    background:rgba(17,25,45,.7); padding:7px 8px; position:relative; display:flex; flex-direction:column;
+    gap:3px; cursor:pointer; transition:.14s}
   .cal-cell:hover{border-color:var(--accent)}
   .cal-cell.empty{background:transparent; border-color:transparent; cursor:default; opacity:.2}
   .cal-cell .cal-daynum{font-size:11px; color:var(--muted); text-align:right; font-weight:700; line-height:1}
-  .cal-cell .cal-pnl{font-size:14px; font-weight:800; margin-top:2px; line-height:1.15}
+  .cal-cell .cal-pnl{font-size:14px; font-weight:700; margin-top:2px; line-height:1.15}
   .cal-cell .cal-line{font-size:11.5px; color:#cbd5e1; line-height:1.25}
   .cal-cell .cal-pct{font-size:10.5px; color:var(--muted); line-height:1.15; font-weight:600}
   .cal-cell.pos-bg{background:linear-gradient(160deg, rgba(16,185,129,.28), rgba(6,78,59,.35)); border-color:rgba(52,211,153,.5)}
@@ -195,8 +197,25 @@
     border:1px solid var(--border); border-radius:5px; color:var(--text)}
   .cal-day-trades{margin:10px 0 2px; padding:12px; border:1px dashed rgba(56,189,248,.55);
     border-radius:10px; background:rgba(7,12,24,.75)}
-  .cal-day-trades h4{margin:0 0 8px; font-size:12px; color:var(--accent); font-weight:800;
+  .cal-day-trades h4{margin:0 0 8px; font-size:12px; color:var(--accent); font-weight:700;
     text-transform:uppercase; letter-spacing:.6px}
+
+  /* Calendario Annuale (12 mesi) */
+  .year-cal-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px; margin-top:10px}
+  .year-cal-month{
+    border-radius:12px; border:1px solid rgba(99,125,185,.25);
+    background:rgba(17,25,45,.75); padding:12px 14px; cursor:pointer;
+    transition:.15s; position:relative; min-height:132px;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .year-cal-month:hover{border-color:var(--accent); transform:translateY(-2px); box-shadow:0 6px 16px rgba(56,189,248,.15)}
+  .year-cal-month.pos-bg{background:linear-gradient(160deg, rgba(16,185,129,.22), rgba(6,78,59,.32)); border-color:rgba(52,211,153,.45)}
+  .year-cal-month.neg-bg{background:linear-gradient(160deg, rgba(244,63,94,.22), rgba(127,29,29,.32)); border-color:rgba(251,113,133,.45)}
+  .year-cal-month .ycm-name{font-size:15px; font-weight:700; color:var(--text); display:flex; justify-content:space-between; align-items:center}
+  .year-cal-month .ycm-name .arrow{font-size:12px; color:var(--accent); opacity:.7}
+  .year-cal-month .ycm-pnl{font-size:18px; font-weight:700; margin-top:4px}
+  .year-cal-month .ycm-pct{font-size:13px; color:var(--muted); font-weight:600}
+  .year-cal-month .ycm-line{font-size:12.5px; color:#cbd5e1; margin-top:2px}
 </style>
 </head>
 <body>
@@ -258,7 +277,7 @@
         <tbody id="treeBody"></tbody>
       </table>
     </div>
-    <div class="note">💡 Clicca su un anno per espandere i mesi; clicca su un mese per aprirlo. Usa i pulsanti <strong>📅 Calendario</strong> e <strong>📋 Lista</strong> in alto nel mese per cambiare vista. Le modifiche ai trade sono sempre a portata di mano con ✏️ e 🗑️.</div>
+    <div class="note">💡 Clicca su un anno per aprirlo: avrai i pulsanti <strong>📅 Calendario</strong> (12 mesi) e <strong>📋 Lista</strong>. Cliccando su un mese nel calendario annuale si apre direttamente il calendario dei suoi giorni.</div>
   </section>
   <section>
     <h2>📈 Equity Line — Curva dei Profitti</h2>
@@ -328,6 +347,7 @@ let state = {
   editingId: null,
   activeYear: new Date().getFullYear(),
   monthView: {},
+  yearView: {},
   selectedDay: {}
 };
 let equityRange = "year";
@@ -387,6 +407,7 @@ function loadFromFirebase(callback){
       if(!state.expandedYears) state.expandedYears = {};
       if(!state.expandedMonths) state.expandedMonths = {};
       if(!state.monthView) state.monthView = {};
+      if(!state.yearView) state.yearView = {};
       if(!state.selectedDay) state.selectedDay = {};
       if(state.editingId === undefined) state.editingId = null;
       if(!state.activeYear) state.activeYear = new Date().getFullYear();
@@ -407,12 +428,12 @@ function exportJSON(){
 function importJSON(ev){
   const f=ev.target.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=e=>{ try{ const p=JSON.parse(e.target.result); if(!p.trades) throw new Error("Formato non valido"); state=p; if(!state.monthView) state.monthView={}; if(!state.selectedDay) state.selectedDay={}; save(); renderAll(); toast("✅ Dati importati"); }catch(err){ alert("Errore: "+err.message); } };
+  r.onload=e=>{ try{ const p=JSON.parse(e.target.result); if(!p.trades) throw new Error("Formato non valido"); state=p; if(!state.monthView) state.monthView={}; if(!state.yearView) state.yearView={}; if(!state.selectedDay) state.selectedDay={}; save(); renderAll(); toast("✅ Dati importati"); }catch(err){ alert("Errore: "+err.message); } };
   r.readAsText(f); ev.target.value="";
 }
 function resetAll(){
   if(!confirm("Cancellare tutti i dati (anche sul cloud)?")) return;
-  state={capitali:{},trades:[],expandedYears:{},expandedMonths:{},editingId:null,activeYear:new Date().getFullYear(),monthView:{},selectedDay:{}}; save(); renderAll(); toast("🗑️ Azzerato");
+  state={capitali:{},trades:[],expandedYears:{},expandedMonths:{},editingId:null,activeYear:new Date().getFullYear(),monthView:{},yearView:{},selectedDay:{}}; save(); renderAll(); toast("🗑️ Azzerato");
 }
 
 /* ===================== ANNI / MESI ===================== */
@@ -449,7 +470,12 @@ function updateCapital(year, month, value){
   if(isNaN(n)) delete state.capitali[key]; else state.capitali[key] = n;
   save(); renderAll();
 }
-function toggleYear(y){ state.expandedYears[y] = !state.expandedYears[y]; save(); renderTree(); }
+function toggleYear(y){
+  state.expandedYears[y] = !state.expandedYears[y];
+  if(state.expandedYears[y] && !state.yearView[y]) state.yearView[y] = "calendar";
+  save(); renderTree();
+}
+function setYearView(y, view){ state.yearView[y] = view; save(); renderTree(); }
 function toggleMonth(key){
   state.expandedMonths[key] = !state.expandedMonths[key];
   if(state.expandedMonths[key] && !state.monthView[key]) state.monthView[key] = "calendar";
@@ -465,6 +491,20 @@ function selectDay(key, dateStr){
       if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
     }, 50);
   }
+}
+
+/* Clic su un mese dal calendario annuale: apre l'anno, apre quel mese in vista calendario giorni, e scrolla */
+function openMonthFromYear(key, y){
+  state.expandedYears[y] = true;
+  state.expandedMonths[key] = true;
+  state.monthView[key] = "calendar";
+  state.yearView[y] = "calendar";
+  save();
+  renderTree();
+  setTimeout(()=>{
+    const el = document.getElementById("month-block-"+key);
+    if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+  }, 60);
 }
 
 /* ===================== TRADE ===================== */
@@ -492,6 +532,7 @@ function addTrade(){
   const mk = monthKey(yr, monthName(dateStr));
   state.expandedYears[yr] = true;
   state.expandedMonths[mk] = true;
+  state.monthView[mk] = "calendar";
   state.selectedDay[mk] = dateStr;
   state.editingId = t.id;
   state.activeYear = yr;
@@ -707,7 +748,44 @@ function renderKPIs(){
   document.getElementById("activeYearTitle").textContent = "— " + state.activeYear;
 }
 
-/* ===== Calendario mensile ===== */
+/* ===== Calendario Annuale (12 mesi) ===== */
+function renderYearCalendar(y, monthly){
+  let cells = "";
+  monthly.forEach(m=>{
+    const cap = m.capitale || 0;
+    const pnl = m.pnlNet;
+    let cls = "year-cal-month";
+    if(m.numTrades > 0){
+      if(pnl > 0) cls += " pos-bg";
+      else if(pnl < 0) cls += " neg-bg";
+    }
+    cells += `
+      <div class="${cls}" onclick="event.stopPropagation();openMonthFromYear('${m.key}', ${y})" title="Clicca per aprire ${m.month} ${y} nel calendario giorni">
+        <div class="ycm-name">${m.month} <span class="arrow">▶</span></div>
+        ${m.numTrades > 0 ? `
+          <div class="ycm-pnl ${clsSign(pnl)}">${pnl>=0?'+':''}${fmtEuro(pnl)}</div>
+          <div class="ycm-pct">${cap>0?fmtPct(m.rendimento):(m.numTrades>0?"— %":"—")}</div>
+          <div class="ycm-line">${m.numTrades} ${m.numTrades===1?'Trade':'Trade'} · ${m.tps} TP · ${m.sls} SL</div>
+        ` : `
+          <div class="ycm-pct" style="margin-top:6px">Nessun trade</div>
+        `}
+      </div>`;
+  });
+  const currentView = state.yearView[y] || "calendar";
+  return `
+    <div class="cal-wrap">
+      <div class="cal-toolbar">
+        <div class="cal-title">📅 ${y} — Calendario Annuale (12 Mesi)</div>
+        <div class="view-toggle">
+          <button class="${currentView==='calendar'?'active':''}" onclick="event.stopPropagation();setYearView(${y},'calendar')">📅 Calendario</button>
+          <button class="${currentView==='list'?'active':''}" onclick="event.stopPropagation();setYearView(${y},'list')">📋 Lista</button>
+        </div>
+      </div>
+      <div class="year-cal-grid">${cells}</div>
+    </div>`;
+}
+
+/* ===== Calendario mensile (giorni) ===== */
 function renderMonthCalendar(m, y){
   const [yearNum, monthIdx] = (()=>{ const idx = MONTHS.indexOf(m.month); return [y, idx]; })();
   const firstDay = new Date(yearNum, monthIdx, 1);
@@ -880,61 +958,48 @@ function renderTree(){
         <td class="num">${fmtPct(yTot.winRate)}</td>
         <td class="num ${yTot.profitFactor>=1?'pos':'neg'}">${fmtNum(yTot.profitFactor,2)}</td>
       </tr>`;
+
     if(isYearOpen){
-      monthly.forEach(m=>{
-        const isMonthOpen = !!state.expandedMonths[m.key];
-        const arrow = isMonthOpen ? "▼" : "▶";
-        const badgeMonth = m.numTrades > 0 ? `<span class="badge-count">${m.numTrades} trade</span>` : "";
-        html += `
-          <tr class="month-row ${isMonthOpen?'open':''}" onclick="toggleMonth('${m.key}')">
-            <td></td>
-            <td style="padding-left:20px"><span class="toggle">${arrow}</span>${m.month}${badgeMonth}</td>
-            <td class="num">${m.opDays}</td>
-            <td class="num" onclick="event.stopPropagation()">
-              <input type="number" step="0.01" value="${state.capitali[m.key]??""}" placeholder="0"
-                onchange="updateCapital(${y}, '${m.month}', this.value)"
-                style="width:95px;text-align:right;background:rgba(63,63,26,.85);border-color:#a16207">
-            </td>
-            <td class="num">${m.capitale?fmtEuro(m.capitaleFin):"—"}</td>
-            <td class="num ${clsSign(m.pnlNet)}">${fmtEuro(m.pnlNet)}</td>
-            <td class="num ${clsSign(m.cumulative)}">${fmtEuro(m.cumulative)}</td>
-            <td class="num ${clsSign(m.rendimento)}">${m.capitale?fmtPct(m.rendimento):"—"}</td>
-            <td class="num">${m.numTrades}</td>
-            <td class="num">${m.longCount}</td>
-            <td class="num">${m.shortCount}</td>
-            <td class="num">${fmtNum(m.tradePerGiorno,2)}</td>
-            <td class="num">${fmtDuration(m.avgDur)}</td>
-            <td class="num">${m.tps}</td>
-            <td class="num">${m.sls}</td>
-            <td class="num">${m.bes}</td>
-            <td class="num">${fmtPct(m.winRate)}</td>
-            <td class="num ${m.profitFactor>=1?'pos':'neg'}">${fmtNum(m.profitFactor,2)}</td>
-          </tr>`;
-        if(isMonthOpen){
-          const view = state.monthView[m.key] || "calendar";
-          let subHtml = "";
-          if(view === "calendar"){
-            subHtml = renderMonthCalendar(m, y);
-          } else {
-            const trades = getTradesByMonthKey(m.key).sort((a,b)=>{
-              if((a.date||"")!==(b.date||"")) return (a.date||"").localeCompare(b.date||"");
-              return (a.open||"").localeCompare(b.open||"");
-            });
-            subHtml = `
-              <div class="cal-wrap">
-                <div class="cal-toolbar">
-                  <div class="cal-title">📋 ${m.month} ${y} — Lista Trade</div>
-                  <div class="view-toggle">
-                    <button class="" onclick="event.stopPropagation();setMonthView('${m.key}','calendar')">📅 Calendario</button>
-                    <button class="active" onclick="event.stopPropagation();setMonthView('${m.key}','list')">📋 Lista</button>
-                  </div>
-                </div>
-                ${renderTradesTable(trades, y, m, false)}
-              </div>`;
+      const yView = state.yearView[y] || "calendar";
+      if(yView === "calendar"){
+        // Vista calendario annuale (12 mesi)
+        html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${renderYearCalendar(y, monthly)}</td></tr>`;
+      } else {
+        // Vista lista annuale (mesi in tabella)
+        monthly.forEach(m=>{
+          const isMonthOpen = !!state.expandedMonths[m.key];
+          const arrow = isMonthOpen ? "▼" : "▶";
+          const badgeMonth = m.numTrades > 0 ? `<span class="badge-count">${m.numTrades} trade</span>` : "";
+          html += `
+            <tr class="month-row ${isMonthOpen?'open':''}" onclick="toggleMonth('${m.key}')">
+              <td></td>
+              <td style="padding-left:20px"><span class="toggle">${arrow}</span>${m.month}${badgeMonth}</td>
+              <td class="num">${m.opDays}</td>
+              <td class="num" onclick="event.stopPropagation()">
+                <input type="number" step="0.01" value="${state.capitali[m.key]??""}" placeholder="0"
+                  onchange="updateCapital(${y}, '${m.month}', this.value)"
+                  style="width:95px;text-align:right;background:rgba(63,63,26,.85);border-color:#a16207">
+              </td>
+              <td class="num">${m.capitale?fmtEuro(m.capitaleFin):"—"}</td>
+              <td class="num ${clsSign(m.pnlNet)}">${fmtEuro(m.pnlNet)}</td>
+              <td class="num ${clsSign(m.cumulative)}">${fmtEuro(m.cumulative)}</td>
+              <td class="num ${clsSign(m.rendimento)}">${m.capitale?fmtPct(m.rendimento):"—"}</td>
+              <td class="num">${m.numTrades}</td>
+              <td class="num">${m.longCount}</td>
+              <td class="num">${m.shortCount}</td>
+              <td class="num">${fmtNum(m.tradePerGiorno,2)}</td>
+              <td class="num">${fmtDuration(m.avgDur)}</td>
+              <td class="num">${m.tps}</td>
+              <td class="num">${m.sls}</td>
+              <td class="num">${m.bes}</td>
+              <td class="num">${fmtPct(m.winRate)}</td>
+              <td class="num ${m.profitFactor>=1?'pos':'neg'}">${fmtNum(m.profitFactor,2)}</td>
+            </tr>`;
+          if(isMonthOpen){
+            html += `<tr><td colspan="18" style="padding:0;border-bottom:none"><div id="month-block-${m.key}">${renderMonthCalendar(m, y)}</div></td></tr>`;
           }
-          html += `<tr><td colspan="18" style="padding:0;border-bottom:none">${subHtml}</td></tr>`;
-        }
-      });
+        });
+      }
     }
   });
   body.innerHTML = html;
@@ -962,7 +1027,7 @@ function renderEditorRow(t){
           ${timeGroupInner(t.close, `saveTimeClose|${t.id}`)}
         </label>
         <label>Durata calcolata
-          <span class="durata-calc" style="padding:6px 0;font-weight:800;font-size:13px;color:${dur!==null?'var(--accent)':'var(--muted)'}">${dur!==null?fmtDuration(dur):"—"}</span>
+          <span class="durata-calc" style="padding:6px 0;font-weight:700;font-size:13px;color:${dur!==null?'var(--accent)':'var(--muted)'}">${dur!==null?fmtDuration(dur):"—"}</span>
         </label>
         <label>Esito
           <select onchange="updateTrade('${t.id}','outcome',this.value)">
@@ -1247,6 +1312,7 @@ function init(){
       state.expandedYears = {};
       state.expandedMonths = {};
       state.monthView = state.monthView || {};
+      state.yearView = state.yearView || {};
       state.selectedDay = state.selectedDay || {};
       firstLoad = false;
       save();
